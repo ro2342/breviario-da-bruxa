@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Breviário da Bruxa — Cronograma de Práticas</title>
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1a1520">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Breviário">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./favicon.png" type="image/png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nave-stone:#1a1520; --cloister:#2a2233; --vestment-purple:#5c3d6e; --stained-rose:#8b3a5c;
+  --tarnished-gold:#b8954a; --votive-amber:#d4a054; --parchment:#d8cfc0; --deep-crypt:#110e18;
+  --chapel:#352a42; --incense:#6b5878; --moonstone:#a89db0; --parchment-dim:rgba(216,207,192,.62);
+  --vestment-hover:#6d4d80; --rose-hover:#9d4568; --info-accent:#9b7ab8;
+  --success-accent:#7aaa80; --danger-accent:#c06080;
+  --font-display:'UnifrakturMaguntia',cursive; --font-heading:'Cormorant Garamond','Garamond',serif;
+  --font-body:'Crimson Pro','Georgia',serif;
+  --radius-md:7px; --radius-lg:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body); background:var(--deep-crypt); color:var(--parchment-dim);
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(184,149,74,.10), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(92,61,110,.18), transparent 60%);
+}
+body::after{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.05;
+  background-image:
+    repeating-linear-gradient(45deg, var(--tarnished-gold) 0 1px, transparent 1px 38px),
+    repeating-linear-gradient(-45deg, var(--tarnished-gold) 0 1px, transparent 1px 38px);
+}
+.app{
+  position:relative; max-width:480px; margin:0 auto; min-height:100vh;
+  background:linear-gradient(180deg, var(--nave-stone), var(--deep-crypt) 70%);
+  display:flex; flex-direction:column; box-shadow:0 0 80px rgba(0,0,0,.6);
+  border-left:1px solid rgba(184,149,74,.12); border-right:1px solid rgba(184,149,74,.12);
+}
+.topbar{
+  position:sticky; top:0; z-index:30; padding:18px 20px 14px;
+  background:linear-gradient(180deg, rgba(26,21,32,.97), rgba(26,21,32,.86));
+  backdrop-filter:blur(6px); border-bottom:1px solid rgba(184,149,74,.22);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.topbar .wordmark{font-family:var(--font-display); font-size:1.5rem; color:var(--votive-amber); letter-spacing:.5px; text-shadow:0 0 18px rgba(212,160,84,.35);}
+.topbar .progress-chip{
+  font-family:var(--font-heading); font-size:.76rem; color:var(--moonstone);
+  border:1px solid rgba(168,157,176,.4); border-radius:999px; padding:5px 12px;
+  white-space:nowrap; display:flex; align-items:center; gap:6px;
+}
+.topbar .progress-chip svg{width:12px;height:12px;}
+
+.install-banner{
+  display:flex; align-items:center; gap:10px; padding:11px 14px; background:linear-gradient(90deg, rgba(92,61,110,.5), rgba(53,42,66,.5));
+  border-bottom:1px solid rgba(184,149,74,.25); position:relative; z-index:25;
+}
+.install-banner.hidden{display:none;}
+.install-banner .ib-icon{flex:0 0 auto; color:var(--votive-amber); display:flex;}
+.install-banner .ib-icon svg{width:18px;height:18px;}
+.install-banner .ib-text{flex:1; min-width:0; font-size:.8rem; color:var(--parchment-dim); line-height:1.35;}
+.install-banner .ib-action{
+  flex:0 0 auto; background:var(--votive-amber); color:var(--deep-crypt); border:none; border-radius:999px;
+  font-family:var(--font-heading); font-weight:600; font-size:.78rem; padding:7px 14px; cursor:pointer; white-space:nowrap;
+}
+.install-banner .ib-close{flex:0 0 auto; background:none; border:none; color:var(--incense); font-size:1.2rem; cursor:pointer; padding:2px 4px; line-height:1;}
+
+.screens{flex:1; position:relative; padding-bottom:92px;}
+.screen{display:none; padding:22px 20px 10px; animation:fadeUp .35s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+h1,h2,h3{font-family:var(--font-heading); color:var(--parchment); font-weight:600;}
+
+/* ---- rosette / signature element ---- */
+.rosette-wrap{position:relative; display:flex; justify-content:center; margin:6px 0 6px;}
+.rosette{width:168px; height:168px;}
+.rosette .num{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.rosette .num .lbl{font-family:var(--font-heading); font-size:.62rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--moonstone); opacity:.85;}
+.rosette .num .val{font-family:var(--font-heading); font-weight:700; font-size:2.05rem; color:var(--votive-amber); line-height:1.05; text-shadow:0 0 22px rgba(212,160,84,.45);}
+.rosette .num .sub{font-family:var(--font-heading); font-size:.72rem; color:var(--incense); margin-top:2px;}
+.chapter-title{text-align:center; font-size:1.18rem; margin:8px 0 22px; padding:0 10px; color:var(--parchment); line-height:1.3;}
+
+.week-nav{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px;}
+.week-nav button.arrow{
+  flex:0 0 auto; width:40px; height:40px; border-radius:50%; border:1px solid rgba(184,149,74,.4);
+  background:rgba(184,149,74,.06); color:var(--votive-amber); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:.2s;
+}
+.week-nav button.arrow:hover{background:rgba(184,149,74,.16);}
+.week-nav button.arrow:disabled{opacity:.25; cursor:default;}
+.week-nav button.arrow svg{width:15px;height:15px;}
+
+.week-picker-btn{
+  flex:1 1 auto; min-width:0; max-width:100%; background:var(--cloister); border:1px solid rgba(168,157,176,.3);
+  border-radius:8px; color:var(--parchment); font-family:var(--font-heading); padding:7px 12px;
+  text-align:center; cursor:pointer; transition:.2s; display:flex; flex-direction:column; align-items:center;
+  gap:2px; overflow:hidden;
+}
+.week-picker-btn:hover{border-color:var(--votive-amber);}
+.week-picker-btn .wp-line1{font-size:.82rem; font-weight:600; color:var(--votive-amber); white-space:nowrap;}
+.week-picker-btn .wp-line2{
+  font-size:.72rem; color:var(--moonstone); line-height:1.25; max-width:100%;
+  display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;
+  word-break:break-word;
+}
+
+.week-picker-overlay{
+  position:fixed; inset:0; z-index:60; background:rgba(8,6,11,.78); backdrop-filter:blur(2px);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.week-picker-overlay.open{display:flex;}
+.week-picker-sheet{
+  width:100%; max-width:480px; max-height:78vh; background:var(--nave-stone);
+  border:1px solid rgba(184,149,74,.3); border-bottom:none; border-radius:18px 18px 0 0;
+  display:flex; flex-direction:column; overflow:hidden; animation:sheetUp .25s ease;
+}
+@keyframes sheetUp{from{transform:translateY(16px); opacity:.6;} to{transform:translateY(0); opacity:1;}}
+.week-picker-head{
+  display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px;
+  border-bottom:1px solid rgba(184,149,74,.18); flex:0 0 auto;
+}
+.week-picker-head h3{font-size:1.05rem;}
+.week-picker-head button{background:none; border:none; color:var(--incense); font-size:1.3rem; cursor:pointer; line-height:1; padding:4px;}
+.week-picker-list{overflow-y:auto; padding:8px 10px 18px; flex:1 1 auto;}
+.wp-row{
+  display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:8px; cursor:pointer; transition:.15s;
+}
+.wp-row:hover{background:rgba(184,149,74,.1);}
+.wp-row.current{background:rgba(212,160,84,.14); border:1px solid rgba(184,149,74,.35);}
+.wp-row .wp-r1{font-family:var(--font-heading); font-weight:600; font-size:.88rem; color:var(--votive-amber);}
+.wp-row .wp-r2{font-size:.78rem; color:var(--parchment-dim);}
+
+.steps-title{font-family:var(--font-heading); font-size:.78rem; letter-spacing:2px; text-transform:uppercase; color:var(--moonstone); margin:18px 0 12px; display:flex; align-items:center; gap:8px;}
+.steps-title::after{content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(168,157,176,.4), transparent);}
+
+/* ---- activity accordion card ---- */
+.activity{border:1px solid rgba(184,149,74,.2); border-radius:var(--radius-lg); margin-bottom:12px; overflow:hidden; background:rgba(53,42,66,.22);}
+.activity.done{border-color:rgba(122,170,128,.45);}
+.activity-head{display:flex; align-items:flex-start; gap:12px; padding:14px 14px; cursor:pointer;}
+.activity-check{
+  flex:0 0 24px; width:24px; height:24px; border-radius:50%; border:1.5px solid var(--incense);
+  display:flex; align-items:center; justify-content:center; margin-top:1px; transition:.2s; flex-shrink:0;
+}
+.activity-check svg{width:13px;height:13px; opacity:0; stroke:var(--deep-crypt); transition:.2s;}
+.activity.done .activity-check{background:var(--success-accent); border-color:var(--success-accent);}
+.activity.done .activity-check svg{opacity:1;}
+.activity-headtext{flex:1; min-width:0;}
+.activity-title{font-family:var(--font-heading); font-weight:600; font-size:1.04rem; color:var(--parchment); line-height:1.3;}
+.activity.done .activity-title{opacity:.55;}
+.activity-tags{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;}
+.badge{display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-family:var(--font-heading); font-size:.68rem; font-weight:600; border:1px solid currentColor; opacity:.9;}
+.badge.duracao{border-color:rgba(168,157,176,.4); color:var(--moonstone); font-weight:500;}
+.activity-chevron{flex:0 0 16px; color:var(--incense); transition:transform .25s; margin-top:4px;}
+.activity.open .activity-chevron{transform:rotate(90deg);}
+.activity-chevron svg{width:13px;height:13px;}
+
+.activity-body{display:none; padding:0 16px 18px 50px;}
+.activity.open .activity-body{display:block;}
+.activity-origem{font-size:.78rem; color:var(--incense); font-style:italic; margin-bottom:10px;}
+.essencia-box{
+  background:rgba(17,14,24,.5); border-left:3px solid var(--votive-amber); border-radius:6px;
+  padding:11px 13px; margin-bottom:14px; font-size:.92rem; color:var(--parchment); font-style:italic;
+}
+.steps{list-style:none; margin-bottom:14px;}
+.step{display:flex; gap:9px; align-items:flex-start; padding:7px 2px; border-bottom:1px dashed rgba(168,157,176,.16); cursor:pointer;}
+.step:last-child{border-bottom:none;}
+.step .chk{flex:0 0 16px; width:16px; height:16px; border-radius:4px; border:1.3px solid var(--incense); display:flex; align-items:center; justify-content:center; margin-top:2px;}
+.step .chk svg{width:9px;height:9px; opacity:0; stroke:var(--deep-crypt);}
+.step.done .chk{background:var(--votive-amber); border-color:var(--votive-amber);}
+.step.done .chk svg{opacity:1;}
+.step.done .step-text{opacity:.5; text-decoration:line-through; text-decoration-color:var(--incense);}
+.step-text{font-size:.89rem; color:var(--parchment-dim);}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; width:100%; padding:11px 16px; font-family:var(--font-heading); font-size:.9rem; font-weight:600; letter-spacing:.3px; border-radius:var(--radius-md); border:1.5px solid var(--votive-amber); background:transparent; color:var(--votive-amber); cursor:pointer; transition:.2s;}
+.btn:hover{background:rgba(212,160,84,.1);}
+.btn.complete-active{background:var(--votive-amber); color:var(--deep-crypt);}
+.btn.danger{border-color:var(--danger-accent); color:var(--danger-accent);}
+.btn.danger:hover{background:rgba(192,96,128,.1);}
+.fonte-note{margin-top:12px; font-size:.72rem; color:var(--incense); text-align:center; font-style:italic; line-height:1.5;}
+
+/* ---- progress summary ---- */
+.progress-summary{background:rgba(53,42,66,.4); border:1px solid rgba(184,149,74,.18); border-radius:var(--radius-lg); padding:16px 18px; margin-bottom:20px;}
+.progress-summary .ps-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+.progress-summary .ps-top .n{font-family:var(--font-heading); font-weight:700; font-size:1.25rem; color:var(--votive-amber);}
+.progress-summary .ps-top .lbl{font-size:.8rem; color:var(--moonstone);}
+.bar{height:7px; border-radius:999px; background:rgba(168,157,176,.15); overflow:hidden;}
+.bar > i{display:block; height:100%; background:linear-gradient(90deg, var(--tarnished-gold), var(--votive-amber)); border-radius:999px; transition:width .4s ease;}
+
+/* ---- month accordion (Cronograma) ---- */
+.month-block{margin-bottom:13px; border:1px solid rgba(184,149,74,.16); border-radius:var(--radius-lg); overflow:hidden;}
+.month-head{display:flex; align-items:center; justify-content:space-between; padding:13px 16px; cursor:pointer; background:rgba(53,42,66,.35);}
+.month-head .mh-left{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.month-head .mh-n{font-family:var(--font-heading); font-weight:700; color:var(--votive-amber); font-size:.78rem; letter-spacing:1px; text-transform:uppercase;}
+.month-head .mh-t{font-family:var(--font-heading); font-weight:600; color:var(--parchment); font-size:.95rem;}
+.month-head .mh-right{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.month-head .mh-count{font-size:.72rem; color:var(--moonstone);}
+.month-head svg{width:13px;height:13px; transition:transform .25s; stroke:var(--votive-amber);}
+.month-block.open .month-head svg{transform:rotate(90deg);}
+.month-body{display:none; padding:6px 14px 14px;}
+.month-block.open .month-body{display:block;}
+.week-section{margin-top:10px;}
+.week-label{font-family:var(--font-heading); font-size:.74rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--incense); margin-bottom:7px;}
+.chip-grid{display:flex; flex-direction:column; gap:6px;}
+.act-chip{display:flex; align-items:center; gap:9px; padding:8px 10px; border:1px solid rgba(168,157,176,.18); border-radius:8px; cursor:pointer; transition:.15s; background:rgba(17,14,24,.35);}
+.act-chip:hover{border-color:var(--votive-amber);}
+.act-chip.done{border-color:rgba(122,170,128,.45);}
+.act-chip .ac-dot{flex:0 0 7px; width:7px; height:7px; border-radius:50%; background:rgba(168,157,176,.3);}
+.act-chip.done .ac-dot{background:var(--success-accent); box-shadow:0 0 6px rgba(122,170,128,.6);}
+.act-chip .ac-text{font-size:.84rem; color:var(--parchment-dim);}
+
+/* ---- índice / busca ---- */
+.search-wrap{position:relative; margin-bottom:16px;}
+.search-wrap input{width:100%; padding:13px 16px 13px 40px; background:var(--cloister); border:1px solid rgba(184,149,74,.25); border-radius:var(--radius-md); color:var(--parchment); font-family:var(--font-body); font-size:.95rem;}
+.search-wrap input::placeholder{color:var(--incense);}
+.search-wrap input:focus{outline:none; border-color:var(--votive-amber);}
+.search-wrap svg{position:absolute; left:14px; top:50%; transform:translateY(-50%); width:15px; height:15px; stroke:var(--incense);}
+.chips{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px;}
+.chip{font-family:var(--font-heading); font-size:.72rem; padding:6px 12px; border-radius:999px; border:1px solid rgba(168,157,176,.3); color:var(--moonstone); cursor:pointer; transition:.18s; user-select:none;}
+.chip.active{background:var(--votive-amber); color:var(--deep-crypt); border-color:var(--votive-amber); font-weight:600;}
+.result-row{display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid rgba(168,157,176,.12); cursor:pointer;}
+.result-row:hover .result-title{color:var(--votive-amber);}
+.result-row .r-dot{flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:rgba(168,157,176,.3);}
+.result-row .r-dot.done{background:var(--success-accent); box-shadow:0 0 6px rgba(122,170,128,.6);}
+.result-title{font-family:var(--font-heading); font-weight:600; color:var(--parchment); font-size:.94rem; transition:.15s;}
+.result-sub{font-size:.76rem; color:var(--incense); margin-top:2px;}
+.empty-state{text-align:center; padding:40px 10px; color:var(--incense); font-style:italic;}
+
+/* ---- sobre ---- */
+.about-block{margin-bottom:22px;}
+.about-block p{margin-bottom:10px; font-size:.96rem;}
+.about-block h3{font-size:1.05rem; margin-bottom:8px; color:var(--votive-amber);}
+.divider{height:1px; background:linear-gradient(90deg, transparent, rgba(184,149,74,.4), transparent); margin:22px 0;}
+
+/* ---- bottom nav ---- */
+.bottomnav{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:rgba(20,16,26,.96); backdrop-filter:blur(10px); border-top:1px solid rgba(184,149,74,.25); display:flex; z-index:40; padding-bottom:env(safe-area-inset-bottom);}
+.navbtn{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:11px 4px 9px; background:none; border:none; color:var(--incense); cursor:pointer; font-family:var(--font-heading); font-size:.66rem; letter-spacing:.4px; transition:.2s;}
+.navbtn svg{width:20px;height:20px; stroke:var(--incense); fill:none; transition:.2s;}
+.navbtn.active{color:var(--votive-amber);}
+.navbtn.active svg{stroke:var(--votive-amber); filter:drop-shadow(0 0 6px rgba(212,160,84,.5));}
+
+@media (max-width:380px){ .rosette{width:148px;height:148px;} .rosette .num .val{font-size:1.8rem;} }
+@media (prefers-reduced-motion: reduce){ .screen{animation:none;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="wordmark">Breviário da Bruxa</div>
+    <div class="progress-chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+      <span id="topProgress">0/141</span>
+    </div>
+  </div>
+
+  <div class="install-banner hidden" id="installBanner">
+    <span class="ib-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 17h2"/></svg>
+    </span>
+    <span class="ib-text" id="installBannerText">Instale o Breviário na sua tela inicial para abrir como um app.</span>
+    <button class="ib-action" id="installBannerAction">Instalar</button>
+    <button class="ib-close" id="installBannerClose" aria-label="Fechar">&times;</button>
+  </div>
+
+  <div class="screens">
+
+    <!-- ===== INÍCIO ===== -->
+    <section class="screen active" id="screen-inicio">
+      <div class="rosette-wrap">
+        <svg class="rosette" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="rgrad" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#352a42" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#110e18" stop-opacity="0.2"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#rgrad)" stroke="#b8954a" stroke-opacity="0.35"/>
+          <g stroke="#b8954a" stroke-opacity="0.55" fill="none" stroke-width="1">
+            <circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="60"/>
+          </g>
+          <g id="rosettePetals" stroke="#d4a054" stroke-opacity="0.6" fill="none" stroke-width="1"></g>
+        </svg>
+        <div class="num">
+          <span class="lbl">Mês</span>
+          <span class="val" id="monthVal">01</span>
+          <span class="sub" id="weekVal">Semana 1 de 4</span>
+        </div>
+      </div>
+      <div class="chapter-title" id="chapterTitle">—</div>
+
+      <div class="week-nav">
+        <button class="arrow" id="btnPrev" aria-label="Semana anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="week-picker-btn" id="weekPickerBtn" type="button">
+          <span class="wp-line1" id="wpLine1">Mês 01 · Semana 1/4</span>
+          <span class="wp-line2" id="wpLine2">—</span>
+        </button>
+        <button class="arrow" id="btnNext" aria-label="Próxima semana">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="steps-title">Atividades desta semana</div>
+      <div id="activityList"></div>
+    </section>
+
+    <div class="week-picker-overlay" id="weekPickerOverlay">
+      <div class="week-picker-sheet">
+        <div class="week-picker-head">
+          <h3>Ir para a semana</h3>
+          <button id="weekPickerClose" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="week-picker-list" id="weekPickerList"></div>
+      </div>
+    </div>
+
+    <!-- ===== CRONOGRAMA ===== -->
+    <section class="screen" id="screen-cronograma">
+      <h2 style="margin-bottom:16px;">Cronograma completo</h2>
+      <div class="progress-summary">
+        <div class="ps-top"><span class="n" id="cronoProgressN">0 de 141</span><span class="lbl">atividades concluídas</span></div>
+        <div class="bar"><i id="cronoProgressBar" style="width:0%"></i></div>
+      </div>
+      <div id="monthList"></div>
+    </section>
+
+    <!-- ===== ÍNDICE ===== -->
+    <section class="screen" id="screen-indice">
+      <h2 style="margin-bottom:16px;">Índice de práticas</h2>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Buscar por título ou capítulo…">
+      </div>
+      <div class="chips" id="filterChips"></div>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- ===== SOBRE ===== -->
+    <section class="screen" id="screen-sobre">
+      <h2 style="margin-bottom:16px;">Sobre este breviário</h2>
+      <div class="about-block">
+        <h3>O que é isto</h3>
+        <p>Este cronograma segue os <strong>10 capítulos</strong> de <em>Evolutionary Witchcraft</em>, de T. Thorn Coyle — cada capítulo tratado como um mês de prática. Dentro de cada mês, as práticas daquele capítulo foram distribuídas em até <strong>4 semanas</strong>; quando um capítulo tem mais atividades do que semanas, algumas semanas reúnem mais de uma prática.</p>
+        <p>No total: 10 meses, 40 semanas, 141 atividades. Os textos de essência e os passos foram reescritos de forma resumida e em português, como guia de apoio — não são uma tradução do livro. Para o ritual completo, as invocações originais e o contexto de cada capítulo, vale voltar ao livro.</p>
+      </div>
+      <div class="about-block">
+        <h3>Como usar</h3>
+        <p>Avance uma semana por vez na aba <strong>Início</strong>. Use <strong>Cronograma</strong> para ver o mapa completo por mês e semana, ou o <strong>Índice</strong> para buscar por tema.</p>
+      </div>
+      <div class="divider"></div>
+      <div class="about-block">
+        <h3>Progresso salvo</h3>
+        <p id="storageNote">Seu progresso é salvo neste dispositivo.</p>
+        <button class="btn danger" id="btnReset">Reiniciar progresso</button>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="bottomnav">
+    <button class="navbtn active" data-screen="inicio">
+      <svg viewBox="0 0 24 24" stroke-width="1.6"><path d="M12 2c1 3-2 4-2 7a2 2 0 104 0c0-1-.4-1.7-.8-2.3"/><path d="M12 22c4 0 7-2.5 7-6.5C19 11 14 9 12 5c-2 4-7 6-7 10.5C5 19.5 8 22 12 22z"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="navbtn" data-screen="cronograma">
+      <svg viewBox="0 0 24 24" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+      <span>Cronograma</span>
+    </button>
+    <button class="navbtn" data-screen="indice">
+      <svg viewBox="0 0 24 24" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19.5 19.5L15 15"/></svg>
+      <span>Índice</span>
+    </button>
+    <button class="navbtn" data-screen="sobre">
+      <svg viewBox="0 0 24 24" stroke-width="1.6"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 100 4h13"/><path d="M19 17H6"/></svg>
+      <span>Sobre</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+const MONTHS = [{"numero":1,"titulo":"A Esfera Sagrada: Lançando o Fogo Feri","semanas":[{"numero":1,"atividades":[{"id":1,"titulo":"Encarando o Espelho","origem":"Abrindo os Ensinamentos","elemento":"Fundamentos","essencia":"Antes de seguir adiante, observe com honestidade o que você diz e sente quando está irritado(a) — sem se julgar, só percebendo.","passos":["Na próxima vez que alguém te irritar, vá até um espelho antes de reagir.","Diga ali, em voz alta, exatamente o que você queria dizer à pessoa.","Observe sua expressão, sua postura, o tom da sua voz.","Pergunte-se: o que está realmente passando por mim agora?"],"duracao":"5 min, quando surgir a situação"},{"id":2,"titulo":"Banho de Autoamor","origem":"Amando Sua Humanidade","elemento":"Fundamentos","essencia":"Um banho ritual simples para soltar o que pesa — mágoa, vergonha, irritação — antes que essas cargas se acumulem.","passos":["Tome um banho e imagine tudo que te incomoda escorrendo pelo ralo.","Nomeie em voz alta cada peso que está soltando.","Passe as mãos pelo corpo dizendo uma frase de autoacolhimento de sua escolha.","Ao terminar, respire fundo e sinta-se limpo(a) e completo(a)."],"duracao":"10–15 min"},{"id":3,"titulo":"Preparando para Abrir a Esfera","origem":"Amando Sua Humanidade","elemento":"Fundamentos","essencia":"Uma purificação por água e sal, útil antes de qualquer trabalho ritual, para soltar o que não serve ao momento presente.","passos":["Encha uma tigela com água e abençoe-a (água) e um punhado de sal (terra), à sua maneira.","Misture o sal na água girando no sentido anti-horário, soltando o que pesa.","Inverta o giro para o sentido horário, agora invocando clareza e transformação.","Use a água para se ungir, e despeje o restante fora de casa ou no ralo."],"duracao":"10 min"},{"id":4,"titulo":"Tornando-se Presente e Encarnado","origem":"Amando Sua Humanidade","elemento":"Fundamentos","essencia":"Um exercício clássico de aterramento e centramento — a base para qualquer prática que vier depois.","passos":["Sinta os pés no chão e respire.","Perceba seu centro de gravidade entre o umbigo e a pélvis; lembre-se de que você está ligado à terra e ao céu.","Inspire enchendo primeiro a barriga, depois as costelas.","Imagine a respiração se estendendo da planta dos pés ao topo da cabeça, e deixe a coluna se alongar."],"duracao":"5 min"}]},{"numero":2,"atividades":[{"id":5,"titulo":"Criando Chaves de Lembrança","origem":"Amando Sua Humanidade","elemento":"Fundamentos","essencia":"Pequenos gatilhos no dia a dia (uma maçaneta, um interruptor) que te trazem de volta à presença em poucos segundos.","passos":["Escolha um gesto que você repete várias vezes ao dia (abrir uma porta, ligar uma luz).","Toda vez que fizer esse gesto, pare um segundo, respire e sinta o corpo.","Use isso por um dia inteiro como experimento.","Anote outras 'chaves' que poderiam funcionar melhor na sua rotina."],"duracao":"ao longo do dia"},{"id":6,"titulo":"Pisando em Direção ao Fogo Feri","origem":"Aproximando-se do Fogo Feri","elemento":"Fundamentos","essencia":"Treinar a atenção é o primeiro passo para abrir a esfera sagrada — notar o que normalmente fica à margem da visão.","passos":["Durante o dia, repare em algo que normalmente fica na periferia da sua atenção.","Vire a cabeça até esse algo ficar no centro do seu olhar.","Pergunte-se o que mudaria se você trouxesse para o centro algo que mantém à margem da própria vida."],"duracao":"5 min"},{"id":7,"titulo":"Meditação da Chama Azul","origem":"Aproximando-se do Fogo Feri","elemento":"Fundamentos","essencia":"Fortalece a capacidade de atenção sustentada, observando o ponto mais quente — e mais transformador — de uma vela.","passos":["Acenda uma vela e sente-se confortavelmente diante dela.","Observe as cores da chama até notar o pequeno núcleo azul em seu centro.","Fixe a atenção nesse azul, respirando com calma, por alguns minutos.","Ao terminar, respire dos pés à cabeça, agradeça à chama e apague a vela."],"duracao":"10 min"}]},{"numero":3,"atividades":[{"id":8,"titulo":"Lançando-se ao Extraordinário","origem":"Aproximando-se do Fogo Feri","elemento":"Fundamentos","essencia":"A abertura da esfera sagrada: um círculo de energia azul que demarca um espaço fora do ordinário para o trabalho mágico.","passos":["Respire e puxe energia da terra pelas plantas dos pés.","Imagine um fogo vermelho-terra com um núcleo azul, a 'chama feri', subindo por você.","Deixe essa chama azul descer pelo braço dominante e desenhe um círculo ao redor de si com a mão ou com um instrumento ritual.","Feche o círculo com uma frase de intenção criada por você, marcando a fronteira do espaço sagrado."],"duracao":"10–15 min"},{"id":9,"titulo":"Abrindo a Esfera por Dentro","origem":"Aproximando-se do Fogo Feri","elemento":"Fundamentos","essencia":"Uma versão rápida e interna de abrir a esfera sagrada — útil quando não há tempo para o ritual completo.","passos":["Respire, aterre-se e centre-se.","Imagine uma pequena esfera de chama azul na barriga, e deixe-a crescer com a respiração até envolver todo o seu corpo.","Permaneça ali enquanto for útil ao seu trabalho.","Para encerrar, leve as mãos ao coração e à barriga e diga para si mesmo(a) algo como 'eu sou sagrado(a)', deixando a esfera encolher de volta ao tamanho confortável."],"duracao":"5 min"},{"id":10,"titulo":"Seguindo o Fluxo de Energia","origem":"Desenvolvendo a Prática","elemento":"Fundamentos","essencia":"A postura é a porta de entrada para o corpo sagrado — observar o esqueleto antes mesmo de tentar 'sentir energia'.","passos":["Sente-se ou fique de pé com a coluna alinhada.","Perceba a cabeça, os ombros, o peito, a pélvis e os joelhos, um por um.","Note onde a respiração 'engasga' — geralmente são pontos de tensão guardada.","Ao longo do dia, volte a notar como anda, como se senta, como fica em pé."],"duracao":"5–10 min"}]},{"numero":4,"atividades":[{"id":11,"titulo":"Encontrando Sua Natureza Feérica","origem":"Desenvolvendo a Prática","elemento":"Fundamentos","essencia":"Um inventário simples para localizar onde você já se sente 'diferente', conectado às margens entre os mundos.","passos":["Divida uma folha em três partes.","Escreva: o que te faz sentir 'diferente'; que medos te impedem de habitar esse 'entre-lugar'; o que você mudaria para cultivar isso.","Releia o que escreveu sem pressa de agir — apenas observe."],"duracao":"15 min"},{"id":12,"titulo":"Escutando os Outros Reinos","origem":"Desenvolvendo a Prática","elemento":"Fundamentos","essencia":"Uma caminhada contemplativa em um espaço verde, abrindo a percepção para presenças não-humanas.","passos":["Vá a um parque, jardim ou mata e caminhe bem devagar.","Sinta os pés no chão, como no exercício de aterramento.","Repare em pequenos sons e movimentos no canto da visão.","Se quiser, deixe uma oferenda simples e biodegradável (água limpa, uma fita, um pouco de comida) e agradeça ao lugar."],"duracao":"20–30 min"},{"id":13,"titulo":"Desdobrando Seu Poder","origem":"Desdobrando Seu Poder","elemento":"Fundamentos","essencia":"Uma jornada meditativa guiada até um 'lugar de poder' interior, visitando cada direção em busca de um aliado ou presente simbólico.","passos":["Aterre-se, centre-se e abra a esfera sagrada.","Em imaginação, visite um lugar de poder seu e vire-se para o Leste, o Sul, o Oeste, o Norte e o Centro, perguntando o que há em cada direção.","Receba o que vier — um aliado, uma imagem, um presente simbólico — e agradeça a cada direção antes de seguir.","Volte com calma à consciência ordinária, beba água e anote o que sentiu."],"duracao":"20–30 min"}]}]},{"numero":2,"titulo":"Invocação: Reconhecendo o Divino Interior","semanas":[{"numero":1,"atividades":[{"id":14,"titulo":"Dança Devocional do Eu Visceral","origem":"O Eu Visceral (Sticky One)","elemento":"Alma Tríplice","essencia":"Um movimento vigoroso para acordar e armazenar rapidamente força vital no corpo — a parte animal e instintiva da alma.","passos":["De pé, cruze os braços sobre o peito e inspire batendo as mãos nos ombros.","Solte o ar abrindo as pernas, curvando a coluna e batendo nas coxas.","Repita o movimento livremente — pode pular, bater os pés, fazer sons — até sentir-se carregado(a) de energia.","Desacelere até ficar imóvel, com uma mão no coração e outra na barriga."],"duracao":"5–10 min"},{"id":15,"titulo":"Encontro de Lazer com o Eu Visceral","origem":"O Eu Visceral (Sticky One)","elemento":"Alma Tríplice","essencia":"Recarregar essa parte instintiva da alma através do simples prazer sensorial — sem grande ritual envolvido.","passos":["Escolha um passeio puramente prazeroso: praia, mata, parque, uma sorveteria, uma loja de tecidos ou miçangas.","Permita-se sentir cheiros, texturas e sabores sem pressa.","Pergunte-se: o que em mim se alegra com isso? O que me dá prazer aqui?"],"duracao":"30–60 min"},{"id":16,"titulo":"O Pássaro-Desejo como Mensageiro","origem":"O Eu Visceral (Sticky One)","elemento":"Alma Tríplice","essencia":"Um pequeno feitiço para enviar uma intenção clara ao mundo, usando a respiração como veículo.","passos":["Defina com clareza um desejo ou necessidade atual; escreva-o se ajudar.","Aterre-se e respire com calma, sustentando a intenção na mente.","Forme as mãos em concha na sua frente e sopre nelas suavemente, imaginando um pequeno pássaro se formando com sua intenção.","Quando sentir o pássaro 'pronto', abra as mãos para o alto e deixe-o partir, notando em que direção ele parece ir."],"duracao":"10 min"}]},{"numero":2,"atividades":[{"id":17,"titulo":"Dança Devocional do Corpo Brilhante","origem":"O Corpo Brilhante (Shining Body)","elemento":"Alma Tríplice","essencia":"Um movimento para limpar e energizar a aura — a camada de comunicação e intelecto da alma.","passos":["De pé, joelhos levemente flexionados, alinhe a coluna.","Inspire trazendo as costas das mãos juntas na altura do quadril e suba-as pelo centro do corpo, deixando-as se abrir.","Expire levando os braços para trás, em um arco amplo, curvando levemente o tronco.","Repita o movimento como uma onda, sentindo a aura se renovar."],"duracao":"5 min"},{"id":18,"titulo":"Atenção Profunda e Expansiva","origem":"O Corpo Brilhante (Shining Body)","elemento":"Alma Tríplice","essencia":"Uma meditação para expandir gradualmente o alcance da própria atenção, do tamanho de uma bola até preencher uma sala.","passos":["Sente-se com a coluna ereta e respire profundamente.","Imagine uma pequena esfera de energia atrás da testa, no terceiro olho.","Deixe-a descer até a pélvis e depois crescer pouco a pouco, até o tamanho da sua aura, depois de uma sala inteira.","Quando terminar, encolha a esfera de volta ao tamanho original, com calma."],"duracao":"10–15 min"},{"id":19,"titulo":"Criando Cores na Aura","origem":"O Corpo Brilhante (Shining Body)","elemento":"Alma Tríplice","essencia":"Uma técnica rápida para regular o estado emocional antes de uma situação que exige presença — uma reunião, uma fala pública.","passos":["Pare um instante e respire fundo, sentindo (ou imaginando) sua aura ao redor do corpo.","Inspire imaginando-a se enchendo de amarelo, para comunicação clara.","Expire trazendo rosa, para autoamor; depois verde, para cura; ajuste as cores conforme o que você precisa no momento."],"duracao":"2–5 min"}]},{"numero":3,"atividades":[{"id":20,"titulo":"Dança Devocional da Pomba Sagrada","origem":"Pomba Sagrada (Sacred Dove)","elemento":"Alma Tríplice","essencia":"Um movimento de abertura para a divindade interior — a parte mais elevada e luminosa da alma tríplice.","passos":["Comece com as mãos próximas ao coração.","Inspire abrindo um círculo amplo com os braços até as mãos se tocarem sobre a cabeça.","Expire trazendo as palmas, unidas, de volta ao coração.","Repita esse movimento circular várias vezes, em ritmo lento."],"duracao":"5 min"},{"id":21,"titulo":"Sentar e Escutar","origem":"Sentando e Escutando","elemento":"Fundamentos","essencia":"Uma meditação sentada simples para sentir a ligação entre o silêncio na barriga e a energia que sobe pela espinha.","passos":["Sente-se com a coluna alinhada, como se flutuasse a partir da pélvis.","Encontre um lugar de quietude na barriga e respire para ele.","Sinta uma energia subindo da espinha até o topo da cabeça, ligando a quietude interna a algo maior."],"duracao":"10–15 min"}]},{"numero":4,"atividades":[{"id":22,"titulo":"Coletivamente Divino","origem":"Coletivamente Divino","elemento":"Fundamentos","essencia":"Uma meditação de dissolução e retorno: sentir-se parte de um fluxo maior de vida, e depois voltar, fortalecido, a si mesmo(a).","passos":["Respire profundamente e leve a atenção à barriga.","Imagine-se como uma gota se tornando um riacho, fluindo para algo maior que você.","Permita-se 'nadar' nesse fluxo coletivo por alguns instantes.","Quando estiver pronto(a), agradeça e comece a retornar, devagar, à sua forma individual."],"duracao":"10–15 min"},{"id":23,"titulo":"Oração de Alinhamento","origem":"Alinhando a Alma Tríplice","elemento":"Alma Tríplice","essencia":"A prática central do livro: alinhar as três partes da alma através da respiração contada, até sentir o corpo vibrar de vida.","passos":["Ajuste a postura e respire profundamente, sentindo a barriga e depois as costelas se expandirem.","Experimente respirar em ciclos de quatro tempos: inspire 4, sustenha 4, expire 4, sustenha 4.","Continue até sentir um leve formigamento, sinal de que a energia está plena.","Em uma respiração mais funda, incline a cabeça para trás e exale soltando o excesso para cima, selando o alinhamento."],"duracao":"10 min"}]}]},{"numero":3,"titulo":"Leste: Abrindo os Sentidos","semanas":[{"numero":1,"atividades":[{"id":24,"titulo":"Encontro com o Guardião do Leste","origem":"Guardião do Leste — Encontra-Estrelas","elemento":"Guardiões","essencia":"O primeiro encontro consciente com um Guardião elemental: abrir a esfera, acender uma vela e convidar essa presença para o ritual.","passos":["Alinhe a alma tríplice, centre-se e abra a esfera sagrada.","Acenda uma vela amarela-clara ou lavanda voltado(a) para o Leste.","Crie, com suas próprias palavras, uma saudação ao Guardião do ar e do amanhecer, pedindo clareza e renovação.","Permaneça em silêncio sentindo a presença; anote ou desenhe o que perceber.","Agradeça e encerre com uma despedida de sua autoria antes de fechar a esfera."],"duracao":"20–30 min"},{"id":25,"titulo":"Escutando a Varinha","origem":"A Varinha","elemento":"Ferramentas","essencia":"Uma caminhada de escuta entre árvores, para aprender seus nomes e construir uma relação pessoal com o elemento ar antes de talhar ou escolher uma varinha.","passos":["Vá a um parque ou bosque e aprenda os nomes de cinco árvores próximas de você.","Leve-lhes água, ou deixe uma oferenda simples.","Anote suas próprias associações entre árvores, ar e a ideia de uma varinha."],"duracao":"30 min"},{"id":26,"titulo":"Carregando e Consagrando Sua Varinha","origem":"A Varinha","elemento":"Ferramentas","essencia":"Um ritual para imbuir uma varinha (ou outro objeto-ferramenta) de intenção, usando fumaça, óleo e força vital pessoal.","passos":["Aterre-se, alinhe a alma tríplice e abra a esfera.","Acenda uma vela amarela e, se quiser, um incenso; passe a varinha pela chama e pela fumaça.","Unja-se com um óleo de sua escolha e, em um momento de prazer pessoal, direcione essa energia para o objeto, imaginando-o brilhando de força própria.","Agradeça e feche a esfera quando terminar."],"duracao":"20–30 min"},{"id":27,"titulo":"Caminhando como uma Varinha","origem":"A Varinha","elemento":"Ferramentas","essencia":"Um exercício de imaginação corporificada: experimentar-se, por alguns minutos, como se fosse a própria ferramenta de ar.","passos":["Respire e imagine-se como madeira ou cristal — flexível, resistente, com um propósito.","Caminhe ao ar livre sentindo como essa 'varinha' responde ao vento.","De volta à forma humana, segure um objeto-ferramenta seu e pergunte-se o que ele revela sobre si."],"duracao":"15 min"}]},{"numero":2,"atividades":[{"id":28,"titulo":"Fazendo Circular a Energia da Varinha","origem":"A Varinha","elemento":"Ferramentas","essencia":"Praticar a condução de energia através de uma ferramenta ritual, da terra até a mão e de volta ao mundo.","passos":["Segure sua ferramenta na mão dominante e puxe energia da terra pelos pés.","Deixe essa energia subir pelo corpo, atravessar o coração e descer pelo braço até a ferramenta.","Se sentir excesso de energia, respire-o de volta para a Pomba Sagrada ou devolva-o ao mundo."],"duracao":"10 min"},{"id":29,"titulo":"Pedindo o que Você Quer","origem":"A Varinha","elemento":"Ferramentas","essencia":"Usar a ferramenta do Leste — a fala e a intenção — para perguntar a si mesmo(a), com clareza, o que de fato se deseja do próprio caminho.","passos":["Segure sua ferramenta com calma e pergunte-se: o que eu quero do meu caminho espiritual?","Note qual é o primeiro pensamento que surge, sem filtrar.","Sente-se em silêncio com a pergunta até sentir-se centrado(a) e ouvir (ou sentir) uma resposta."],"duracao":"10–15 min"},{"id":30,"titulo":"Escutando, Visionando, Avançando","origem":"A Varinha","elemento":"Ferramentas","essencia":"Uma respiração que percorre os centros de energia do corpo, abrindo caminho para visualizar e dar o próximo passo em direção a quem você quer ser.","passos":["Respire conscientemente subindo por cada centro do corpo: base, sexo, vontade, coração, garganta, visão, coroa.","Se possível, faça isso acompanhado por alguém de confiança, como testemunha.","Ao final, anote ou diga em voz alta um passo concreto em direção ao que visualizou."],"duracao":"15–20 min"},{"id":31,"titulo":"Expandindo Sua Capacidade de Atenção","origem":"Ampliando Sua Percepção","elemento":"Fundamentos","essencia":"Uma caminhada meditativa para expandir a percepção em 360 graus, sentindo o que está atrás e ao redor, não só na frente.","passos":["Caminhe respirando, com a coluna alongada e os pés firmes no chão.","Amplie a percepção para a parte de trás da cabeça, depois os ombros, depois todo o corpo.","Tente sentir o espaço ao redor sem precisar olhar para ele."],"duracao":"15 min"}]},{"numero":3,"atividades":[{"id":32,"titulo":"O Poder da Fala","origem":"Engajando o Fôlego","elemento":"Fundamentos","essencia":"Observar como você usa as palavras: o que guarda, o que joga fora, o que faz crescer com seu discurso.","passos":["Durante um dia, preste atenção ao seu tom de voz e aos seus padrões de fala.","Antes de falar algo importante, faça uma respiração consciente.","Pergunte-se: que palavras eu quero que cresçam a partir do que digo agora?"],"duracao":"ao longo do dia"},{"id":33,"titulo":"O Poder de Nomear","origem":"Engajando o Fôlego","elemento":"Fundamentos","essencia":"Dar nome ao que ainda não tem nome em você — um primeiro passo para integrar partes obscuras de si mesmo(a).","passos":["Mantenha um diário por alguns dias.","Observe e escreva os nomes das partes de você que ainda não conseguiu nomear claramente.","Releia depois de um tempo e veja o que mudou."],"duracao":"ao longo da semana"},{"id":34,"titulo":"Contando Sua Respiração","origem":"Engajando o Fôlego","elemento":"Fundamentos","essencia":"Um suporte simples para a prática de meditação sentada: contar as expirações para acalmar a mente.","passos":["Imagine a chama azul flutuando à sua frente, na altura do terceiro olho.","Iguale o tempo da inspiração ao da expiração.","Conte cada expiração — um, dois, três — e, se perder a conta, comece de novo sem julgamento."],"duracao":"10 min"},{"id":35,"titulo":"Purificando os Sentidos","origem":"Engajando o Fôlego","elemento":"Fundamentos","essencia":"Respirar consciência através de cada um dos cinco sentidos, abrindo-os para uma percepção mais viva do mundo.","passos":["Respire e imagine o ar entrando pelos olhos, depois pelo nariz, ouvidos, pele e língua, um sentido por vez.","Cozinhe algo ou saboreie uma refeição prestando atenção plena a cores, aromas, texturas e sons.","Note o que cada sentido revela quando recebe atenção total."],"duracao":"15–20 min"}]},{"numero":4,"atividades":[{"id":36,"titulo":"Sentindo o Mundo Dentro de Você","origem":"Engajando o Fôlego","elemento":"Fundamentos","essencia":"Notar as próprias qualidades internas associadas a polaridades — força e receptividade, por exemplo — sem se prender a rótulos fixos.","passos":["Observe, em diferentes momentos do dia, o quanto você se sente mais 'ativo(a)' ou mais 'receptivo(a)'.","Pergunte-se que qualidades sustentam essa sensação.","Note se isso muda de acordo com a situação ou se costuma ser sempre parecido."],"duracao":"ao longo do dia"},{"id":37,"titulo":"Conectando-se aos Deuses","origem":"Conectando-se aos Deuses","elemento":"Divindades","essencia":"Duas partes: sentir o divino na natureza ao ar livre, e depois aprofundar essa presença diante de um altar.","passos":["Parte 1 — Vá a um lugar na natureza e sinta o ar, a terra, a luz; peça para perceber a divindade presente ali.","Parte 2 — Em casa, sente-se diante de um objeto que represente uma divindade para você e aprofunde a mesma percepção.","Encerre agradecendo e voltando a atenção, com uma respiração, para o seu próprio centro."],"duracao":"20–30 min"},{"id":38,"titulo":"Convocando os Deuses de Feri — Nimue e Dian y Glas","origem":"Conectando-se aos Deuses","elemento":"Divindades","essencia":"Um convite para conhecer duas figuras divinas ligadas à primavera, à juventude e à energia criativa nova.","passos":["Acenda uma vela e dedique um tempo de quietude a essas duas presenças.","Pergunte-se onde, na sua vida, a energia de início e renovação está pedindo espaço.","Consulte o capítulo do livro para conhecer a invocação completa, se quiser recitá-la."],"duracao":"15–20 min"},{"id":39,"titulo":"Dançando o Sol e a Lua","origem":"Dançando o Sol e a Lua","elemento":"Fundamentos","essencia":"Duas pequenas danças de incorporação: sentir o sol e depois a lua, dançar sua energia, e depois devolvê-la com gratidão.","passos":["Em um dia de sol, vire-se para ele, respire e dance livremente sua energia por alguns instantes.","Desacelere, agradeça ao sol e sinta seu corpo voltar a ser inteiramente seu.","Repita o mesmo processo em uma noite de lua, dançando e depois agradecendo."],"duracao":"10–15 min, em dois momentos"}]}]},{"numero":4,"titulo":"Sul: Acendendo a Chama","semanas":[{"numero":1,"atividades":[{"id":40,"titulo":"Tocando os Quatro Fogos","origem":"Tocando os Quatro Fogos","elemento":"Fundamentos","essencia":"Um inventário sobre como você gasta energia — brasa, chama, arco ou fogo estelar — e onde está o desequilíbrio.","passos":["Observe como anda sua energia: você se sente esgotado(a)? Sobrecarregado(a)? Estagnado(a)?","Pergunte-se: como posso alimentar um fogo mais sustentável no meu dia a dia?","Anote uma mudança pequena e concreta para esta semana."],"duracao":"15 min"},{"id":41,"titulo":"Engajando a Barriga","origem":"Tocando os Quatro Fogos","elemento":"Vontade","essencia":"Fortalecer a vontade através da musculatura abdominal — o centro físico onde a tradição Feri localiza a força de decisão.","passos":["Ao longo do dia, perceba sua barriga e contraia levemente os músculos ao caminhar ou ficar em pé na fila.","Experimente uma aula de yoga, dança do ventre ou simplesmente abdominais.","Enquanto fortalece o músculo, deixe que seja também uma intenção de fortalecer a vontade."],"duracao":"ao longo do dia"},{"id":42,"titulo":"Encontro com o Guardião do Sul","origem":"Guardião do Sul — Chama Brilhante","elemento":"Guardiões","essencia":"Encontrar o Guardião do fogo e da lâmina, pedindo clareza de vontade e senso de justiça.","passos":["Abra a esfera sagrada e acenda uma vela vermelha ou laranja voltado(a) para o Sul.","Crie uma saudação própria a esse Guardião do fogo, pedindo força de propósito.","Fique em silêncio recebendo a presença; anote o que sentir.","Agradeça e despeça-se à sua maneira antes de fechar a esfera."],"duracao":"20–30 min"},{"id":43,"titulo":"Estendendo Sua Vontade","origem":"Guardião do Sul — Chama Brilhante","elemento":"Vontade","essencia":"Usar uma lâmina ritual (ou a mão, se não tiver uma) como extensão física da própria força de vontade.","passos":["Segure sua lâmina ou ferramenta de fogo e puxe energia da terra para a barriga.","Deixe essa força descer pelo braço e mova a lâmina no ar, sentindo para onde sua vontade aponta.","Ao terminar, leve uma mão ao coração e agradeça."],"duracao":"10 min"},{"id":44,"titulo":"Sustentando Escolhas","origem":"Guardião do Sul — Chama Brilhante","elemento":"Vontade","essencia":"Olhar para uma lâmina (ou objeto cortante simbólico) como representação do poder de escolher.","passos":["Observe sua lâmina ou um objeto afiado e respire pensando nas escolhas que você sustenta agora.","Pergunte-se: até que ponto eu consigo segurar todas as minhas decisões com clareza, sem culpar outros?","Anote uma escolha que você reconhece como sua, de verdade."],"duracao":"10–15 min"},{"id":45,"titulo":"Chamando de Volta os Pontos do Pentáculo de Ferro","origem":"O Pentáculo de Ferro","elemento":"Pentáculo de Ferro","essencia":"O ritual central do Pentáculo de Ferro: reclamar, um a um, os cinco pontos — sexo, orgulho, eu, poder e paixão — que a cultura tenta nos tirar.","passos":["Aterre-se e puxe a energia vermelha-ferro da terra até sentir-se pleno(a).","Deixe essa energia formar um ponto na cabeça (sexo) e 'chame-o de volta' de onde quer que tenha sido deixado.","Repita o processo para os pés e mãos: orgulho, eu, poder e paixão, sentindo a linha de conexão entre cada par de pontos.","Feche desenhando, em imaginação, o círculo que liga todos os cinco pontos entre si."],"duracao":"20–30 min"}]},{"numero":2,"atividades":[{"id":46,"titulo":"Dança Devocional do Sexo","origem":"O Pentáculo de Ferro — Sexo","elemento":"Pentáculo de Ferro","essencia":"Um movimento para reconectar com o ponto do sexo no corpo — a energia criativa e vital na testa/terceiro olho.","passos":["Puxe a energia vermelha-ferro e sinta-a brilhando no terceiro olho.","Afaste os pés um pouco além da largura dos ombros e 'sente-se' sobre as coxas, em semi-plié.","Balance o corpo nesse ponto, deixando a energia do sexo circular livremente."],"duracao":"5 min"},{"id":47,"titulo":"Orgasmo Sagrado","origem":"O Pentáculo de Ferro — Sexo","elemento":"Pentáculo de Ferro","essencia":"Um ritual de autoerotismo consciente, usando a energia sexual para bênção do próprio corpo e espírito.","passos":["Prepare um espaço privado e acolhedor — velas, um banho perfumado.","Respire trazendo força vital e deixe a esfera sagrada crescer ao redor de você.","Toque seu próprio corpo com reverência, nomeando partes de si como sagradas.","Permita-se chegar ao clímax dentro dessa esfera, e depois respire a energia para alinhar a alma tríplice."],"duracao":"20–30 min, em privacidade"},{"id":48,"titulo":"Consagrando Ferramentas com Sexo","origem":"O Pentáculo de Ferro — Sexo","elemento":"Pentáculo de Ferro","essencia":"Carregar um objeto ritual com a energia do próprio orgasmo, como forma de consagração pessoal.","passos":["Dentro de uma esfera sagrada, leve-se ao orgasmo.","No momento do clímax, direcione mentalmente essa energia para o objeto sobre seu altar.","Unja o objeto com um pouco dessa energia/fluido, bendizendo-o com sua força vital."],"duracao":"20 min, em privacidade"},{"id":49,"titulo":"O Orgulho que Você Carrega","origem":"Orgulho","elemento":"Pentáculo de Ferro","essencia":"Reconhecer, sem falsa modéstia nem arrogância, aquilo em que você é genuinamente bom — o orgulho verdadeiro.","passos":["Pergunte-se: no que eu sou realmente bom(boa)?","Liste qualidades concretas — paciência, sensibilidade, talento, coragem — sem minimizá-las.","Diga uma dessas qualidades em voz alta, para si mesmo(a) ou para alguém de confiança."],"duracao":"10 min"},{"id":50,"titulo":"Dança Devocional do Orgulho","origem":"Orgulho","elemento":"Pentáculo de Ferro","essencia":"Um movimento para reativar o ponto do orgulho, localizado no pé direito.","passos":["Coloque o pé direito um pouco na frente do esquerdo e sinta a energia vermelha-ferro brilhar nele.","Balance o corpo para frente e para trás sobre os pés.","Erga os dois braços acima e ligeiramente na frente do corpo, olhando para cima, em um gesto de afirmação."],"duracao":"5 min"},{"id":51,"titulo":"Escrita Automática do Orgulho","origem":"Orgulho","elemento":"Pentáculo de Ferro","essencia":"Uma técnica de escrita rápida e ininterrupta para deixar emergir, sem censura, o que o orgulho tem a dizer.","passos":["Separe papel sem linhas, uma caneta e um cronômetro.","Escreva sem parar, sem pensar, completando frases como 'Orgulho é...' e 'Eu sou orgulhoso(a) de...'.","Continue até o tempo acabar, deixando a letra e os pensamentos fluírem livremente."],"duracao":"5–10 min"}]},{"numero":3,"atividades":[{"id":52,"titulo":"Tirando o Orgulho da Caixa","origem":"Orgulho","elemento":"Pentáculo de Ferro","essencia":"Praticar falar sobre orgulho com outras pessoas — perguntando, sem rodeios, do que elas se orgulham.","passos":["Pergunte a amigos, familiares ou colegas: 'do que você se orgulha?'","Evite perguntar o que elas pensam sobre orgulho — peça um exemplo concreto e pessoal.","Observe as reações de surpresa ou hesitação diante da pergunta."],"duracao":"ao longo do dia"},{"id":53,"titulo":"Dança Devocional do Eu (Self)","origem":"Eu (Self)","elemento":"Pentáculo de Ferro","essencia":"Um movimento simples — mas não fácil — para tocar o ponto do 'eu verdadeiro', na mão esquerda.","passos":["Com os joelhos levemente flexionados, sinta a energia vermelha-ferro brilhar na mão esquerda.","Coloque a mão direita no coração e a esquerda na barriga, respirando.","Olhando por sobre o ombro direito, deixe o movimento te chamar de volta a você mesmo(a)."],"duracao":"5 min"},{"id":54,"titulo":"Questionando Seu Senso de Eu","origem":"Eu (Self)","elemento":"Pentáculo de Ferro","essencia":"Uma série de perguntas para distinguir o eu essencial das histórias e expectativas acumuladas ao longo da vida.","passos":["Pergunte-se: o que é realmente essencial em mim, e o que foi empilhado por anos de expectativa dos outros?","Imagine quem você seria sem o medo ou a ambição equivocada guiando suas escolhas.","Escreva uma frase curta que descreva esse 'eu' mais essencial."],"duracao":"15 min"},{"id":55,"titulo":"Cortando até o Núcleo","origem":"Eu (Self)","elemento":"Pentáculo de Ferro","essencia":"Um ritual com lâmina e velas para 'descascar' camadas de identidade até sentir o núcleo essencial de si mesmo(a).","passos":["Acenda três velas em tons quentes (vermelho, laranja, amarelo) e centre-se.","Use sua lâmina, em imaginação, para marcar a fronteira entre 'eu' e 'não-eu'.","Vá soltando, uma a uma, as máscaras e papéis sociais que não são o seu núcleo (pai/mãe, profissional, etc.).","Sinta o que resta no centro — uma cor, um som, uma sensação — e honre esse núcleo.","Se quiser, vista de volta apenas as identidades que escolher conscientemente manter."],"duracao":"20–30 min"},{"id":56,"titulo":"Dança Devocional do Poder","origem":"Poder","elemento":"Pentáculo de Ferro","essencia":"Um movimento que conduz a energia entre os pontos do orgulho, do eu e do poder, sentindo como um sustenta o outro.","passos":["Sinta a energia vermelha-ferro brilhando na mão direita.","Afaste os pés além da largura dos ombros e desça em um semi-plié.","Deixe os antebraços descansarem na frente do corpo, sentindo o poder se acumular ali."],"duracao":"5 min"}]},{"numero":4,"atividades":[{"id":57,"titulo":"Círculos de Poder","origem":"Poder","elemento":"Pentáculo de Ferro","essencia":"Caminhar fisicamente por círculos imaginários de intensidade crescente de poder, e escolher em qual deles você quer estar.","passos":["Imagine três círculos concêntricos à sua frente, cada um mais 'potente' que o anterior.","Dê dois passos para entrar no segundo círculo e note como seu corpo e postura mudam.","Avance até o terceiro círculo, sentindo a energia ao redor; depois volte ao primeiro.","Escolha, por fim, em qual círculo você quer permanecer agora e reivindique-o."],"duracao":"10–15 min"},{"id":58,"titulo":"Retratos de Poder","origem":"Poder","elemento":"Pentáculo de Ferro","essencia":"Uma visita a um museu ou galeria, observando diferentes representações de poder além das óbvias (generais, riqueza).","passos":["Visite um museu, galeria ou mesmo procure imagens on-line.","Note primeiro as imagens que a cultura dominante associa a poder.","Procure depois outras formas de poder — natureza, dança, trabalho coletivo, ternura — e observe o que elas despertam em você."],"duracao":"1–2 horas"},{"id":59,"titulo":"Dança Devocional da Paixão","origem":"Paixão","elemento":"Pentáculo de Ferro","essencia":"Um movimento para tocar o ponto da paixão no pé esquerdo, com as mãos formando um gesto de crescente lunar.","passos":["Sinta a energia vermelha-ferro brilhando no pé esquerdo e mova-o levemente para frente.","Forme com as mãos um gesto de concha ou crescente próximo ao ventre.","Balance o corpo, deixando a paixão circular livremente por você."],"duracao":"5 min"},{"id":60,"titulo":"Alimentando Sua Paixão","origem":"Paixão","elemento":"Pentáculo de Ferro","essencia":"Um compromisso de um ciclo lunar (28 dias) para nutrir a própria paixão através de um pequeno ritual diário de alimento.","passos":["Reúna 28 sementes, nozes ou algo simples e significativo para comer um por dia.","Cada dia, segure o alimento, sinta a força vital nele e diga algo como 'eu me abro à energia da paixão'.","Coma com atenção plena, e ao longo das semanas anote que ações concretas alimentam sua paixão."],"duracao":"1 min por dia, durante 28 dias"},{"id":61,"titulo":"Bebendo a Paixão","origem":"Paixão","elemento":"Pentáculo de Ferro","essencia":"Usar um copo de água como foco para localizar e dar as boas-vindas à própria paixão, vendo-a refletida na superfície da água.","passos":["Encha um cálice ou copo com água limpa.","Respire profundamente, descendo a atenção até a barriga, buscando sua paixão.","Quando sentir a paixão borbulhando, beba a água, sentindo-a se misturar a você.","Olhe para a superfície vazia do copo e perceba o que se reflete ali."],"duracao":"10 min"}]}]},{"numero":5,"titulo":"Oeste: Mergulhando na Compaixão","semanas":[{"numero":1,"atividades":[{"id":62,"titulo":"O Cálice","origem":"O Cálice","elemento":"Ferramentas","essencia":"Imaginar-se como um cálice transbordando de amor e compaixão recebidos da Deusa Estelar, derramando-se depois sobre o mundo.","passos":["Imagine-se como um copo ou cálice — qual seria sua forma, cor, textura?","Respire abrindo o coração para receber, imaginando uma fonte generosa enchendo você até transbordar.","Sinta o que transborda de você se derramando sobre o mundo ao redor.","Termine sentindo-se, ao mesmo tempo, abençoado(a) e uma fonte de bênção."],"duracao":"10 min"},{"id":63,"titulo":"Temperando Suas Emoções","origem":"Temperando Suas Emoções","elemento":"Pentáculo de Pérola","essencia":"Um exercício com dois copos de água para sentir o que se ama e o que se rejeita em si mesmo(a), até encontrar equilíbrio entre os dois.","passos":["Encha dois copos de água quase até a borda.","Em um deles, coloque (em imaginação) o que você mais rejeita em si; no outro, o que mais ama.","Vá derramando um copo no outro, de um lado para o outro, sentindo o vai-e-vem.","Observe o que isso revela sobre seu equilíbrio interno."],"duracao":"10–15 min"},{"id":64,"titulo":"Encontro com o Guardião do Oeste","origem":"Guardião do Oeste — Criador de Águas","elemento":"Guardiões","essencia":"Encontrar o Guardião das águas e do coração, pedindo profundidade emocional e compaixão.","passos":["Abra a esfera sagrada e acenda uma vela azul-clara ou verde-mar voltado(a) para o Oeste.","Crie uma saudação própria a esse Guardião das águas, pedindo compaixão e profundidade de sentir.","Permaneça em silêncio recebendo a presença; anote o que perceber.","Agradeça e despeça-se à sua maneira ao terminar."],"duracao":"20–30 min"},{"id":65,"titulo":"Consagrando Sua Capacidade de Acolher","origem":"Guardião do Oeste — Criador de Águas","elemento":"Ferramentas","essencia":"Consagrar um cálice ou copo pessoal como ferramenta sagrada da capacidade emocional de acolher e amar.","passos":["Abra a esfera e peça ao Guardião das águas que bendiga seu cálice.","Dedique o objeto à sua capacidade de sentir com mais fluidez e compaixão.","Sopre sobre ele uma intenção de amor e gratidão antes de guardá-lo em seu altar."],"duracao":"10–15 min"},{"id":66,"titulo":"Respiração do Coração","origem":"Guardião do Oeste — Criador de Águas","elemento":"Pentáculo de Pérola","essencia":"Uma respiração calmante para usar em momentos de ansiedade ou raiva, evitando reações impulsivas e machucadas.","passos":["Quando se sentir ansioso(a) ou irritado(a), sinta primeiro os pés no chão.","Respire imaginando o ar passando pelo seu coração a cada expiração.","Deixe o peito se abrir um pouco a cada respiração, convidando paciência e compaixão antes de agir."],"duracao":"3–5 min, quando precisar"},{"id":67,"titulo":"Convocando a Pérola","origem":"O Pentáculo de Pérola","elemento":"Pentáculo de Pérola","essencia":"O ritual central do Pentáculo de Pérola: reclamar amor, lei, conhecimento, liberdade e sabedoria, transformando a energia de Ferro em luz perolada.","passos":["Rode primeiro o Pentáculo de Ferro pelo corpo até sentir-se pleno(a) de energia.","Deixe essa energia se clarear, tornando-se perolada, e forme um ponto de amor na cabeça.","Sinta essa luz fluir para os outros quatro pontos — lei, conhecimento, liberdade, sabedoria — chamando cada um de volta a si.","Sinta a conexão entre os cinco pontos, formando seu próprio círculo de Pérola."],"duracao":"20 min"}]},{"numero":2,"atividades":[{"id":68,"titulo":"Abrindo-se ao Amor Comum","origem":"Amor","elemento":"Pentáculo de Pérola","essencia":"Reconhecer o amor presente nas pequenas coisas cotidianas, em vez de buscá-lo só em grandes gestos.","passos":["Liste trinta coisas, pessoas ou qualidades que você ama — sem se preocupar em parecer banal.","Releia a lista e escolha uma que brilhe mais para você.","Permaneça um momento sentindo esse amor no corpo."],"duracao":"10–15 min"},{"id":69,"titulo":"Polindo o Coração","origem":"Amor","elemento":"Pentáculo de Pérola","essencia":"Uma prática suave para acolher um coração machucado ou cansado, em qualquer lugar, em qualquer momento.","passos":["Sinta os pés no chão e a respiração se movendo pelo corpo, relaxando os ombros.","Leve as mãos ao peito e respire com calma, talvez balançando-se gentilmente.","Repita para si mesmo(a): 'sou amado(a), sou perdoado(a)', até sentir o coração mais leve."],"duracao":"5–10 min"},{"id":70,"titulo":"Dança Devocional do Amor","origem":"Amor","elemento":"Pentáculo de Pérola","essencia":"Um movimento circular que traz as mãos diante dos olhos, como um espelho, refletindo o amor de volta para você.","passos":["Com os pés na largura dos ombros e os joelhos levemente flexionados, mova o tronco em um círculo lento.","Deixe os braços acompanharem o movimento, passando pelo coração e diante dos olhos.","Imagine estar olhando para si mesmo(a) com amor a cada vez que as mãos passam pelo rosto."],"duracao":"5 min"},{"id":71,"titulo":"A Lei que Você Escolhe Viver","origem":"Lei","elemento":"Pentáculo de Pérola","essencia":"Distinguir entre leis impostas e leis que você genuinamente escolhe seguir — a base de uma ética pessoal coerente.","passos":["Pergunte-se: quais leis (regras, normas) eu escolho viver, e quais foram apenas impostas a mim?","Reflita se essas leis te fortalecem ou te controlam.","Note se você usa regras para fortalecer ou para controlar outras pessoas."],"duracao":"15 min"},{"id":72,"titulo":"Crendo e Querendo","origem":"Lei","elemento":"Pentáculo de Pérola","essencia":"Um exercício de escrita para alinhar suas crenças a ações concretas — fechando a distância entre o que você acredita e o que faz.","passos":["Dobre uma folha ao meio; de um lado escreva 'Eu acredito', do outro 'Eu farei'.","Liste rapidamente seis crenças, e ao lado de cada uma, uma ação correspondente.","Escolha uma ação da lista para praticar nesta semana."],"duracao":"15 min"},{"id":73,"titulo":"Dança Devocional da Lei","origem":"Lei","elemento":"Pentáculo de Pérola","essencia":"Um movimento de balanço lateral que expressa o caráter mutável e não-estático da lei verdadeira.","passos":["Relembre por um instante a sensação do movimento do orgulho.","Afaste os pés na largura dos ombros e balance-se de um lado para o outro, usando o pé direito como eixo.","Deixe o movimento fluir, sentindo a lei como algo vivo, não fixo."],"duracao":"5 min"}]},{"numero":3,"atividades":[{"id":74,"titulo":"Limpando o Sótão","origem":"Conhecimento","elemento":"Pentáculo de Pérola","essencia":"Um pequeno ritual de purificação capilar, usando água salgada para 'pentear fora' crenças antigas que não servem mais.","passos":["Prepare uma tigela de água salgada e sente-se diante dela.","Penteie os cabelos imaginando que velhas crenças estão saindo na ponta do pente.","Sacuda o pente sobre a água a cada passada, deixando-a absorver o que foi solto."],"duracao":"10 min"},{"id":75,"titulo":"O Jogo do Conhecimento","origem":"Conhecimento","elemento":"Pentáculo de Pérola","essencia":"Um jogo em grupo (ou adaptável a solo) para descobrir, espontaneamente, o que você realmente sabe sobre si mesmo(a).","passos":["Se em grupo, formem um círculo; quem segura a bola diz algo que sabe sobre si e a passa a outra pessoa, que faz o mesmo sem hesitar.","Se sozinho(a), escreva rapidamente frases começando com 'Eu sei que...', sem parar para pensar muito.","Note o que emerge quando você não tem tempo de filtrar a resposta."],"duracao":"10–15 min"},{"id":76,"titulo":"Dança Devocional do Conhecimento","origem":"Conhecimento","elemento":"Pentáculo de Pérola","essencia":"Um movimento que cava para dentro de si e depois se estende para o cosmos, ligando o conhecimento pessoal ao conhecimento maior.","passos":["Forme com as mãos uma concha na altura da barriga, mão direita sobre a esquerda.","Balance os braços em arco para a direita e depois para a esquerda, acompanhando com a cabeça.","Sinta o movimento conectando seu centro a algo além de você."],"duracao":"5 min"},{"id":77,"titulo":"Liberdade Vinda de Dentro","origem":"Liberdade","elemento":"Pentáculo de Pérola","essencia":"Reconhecer no próprio corpo os lugares onde o medo ou a indecisão bloqueiam sua liberdade — e imaginar como seria estar livre.","passos":["Note em que partes do corpo você guarda tensão, medo ou indecisão.","Respire profundamente direcionando o ar para esses lugares.","Imagine como seria se mover pelo mundo verdadeiramente livre — e pratique, ainda que por um instante, essa sensação."],"duracao":"10–15 min"},{"id":78,"titulo":"O que Nos Impede de Ser Livres?","origem":"Liberdade","elemento":"Pentáculo de Pérola","essencia":"Duas partes: primeiro mapear o que te aprisiona na vida pessoal, depois olhar para o que trava sua comunidade.","passos":["Parte 1 — Liste tudo que sente que te aprisiona (trabalho, dinheiro, hábitos, vícios) e escolha uma ação concreta para começar a se libertar.","Parte 2 — Olhe para sua família, grupo espiritual ou comunidade: onde as coisas estão estagnadas ou presas?","Pergunte-se como suas práticas diárias podem também ajudar outras pessoas, não só você."],"duracao":"20 min"}]},{"numero":4,"atividades":[{"id":79,"titulo":"Dança Devocional da Liberdade","origem":"Liberdade","elemento":"Pentáculo de Pérola","essencia":"Um movimento que simula 'romper correntes' com os punhos, seguido de um gesto amplo de abertura e liberdade.","passos":["Cruze os punhos fechados à altura do peito.","Em uma expiração forte, abra e feche os punhos como se rompesse correntes.","Abra os braços em arco para os lados, flexionando os joelhos e subindo na ponta dos pés, em um gesto de liberdade."],"duracao":"5 min"},{"id":80,"titulo":"Sussurrando em Sabedoria","origem":"Sabedoria","elemento":"Pentáculo de Pérola","essencia":"Encontrar, no corpo, o lugar de onde vem a sabedoria pessoal — aquela voz quieta que orienta, distinta do medo.","passos":["Permita-se correr um risco pequeno relacionado a uma paixão sua, sem medo do resultado.","Procure no corpo um lugar que pareça 'sussurrar' orientações sábias.","Pergunte-se: em que situações ajo com sabedoria, e em quais não?"],"duracao":"10–15 min"},{"id":81,"titulo":"Bebendo Sua Sabedoria","origem":"Sabedoria","elemento":"Pentáculo de Pérola","essencia":"Um pequeno ritual com um copo de água para 'beber' a força vital e a sabedoria acumulada.","passos":["Encha seu copo ou cálice favorito com água limpa.","Derrame uma pequena oferenda na terra ou em um vaso de planta.","Centre-se, respire até sentir-se pleno(a) de força vital, e beba o restante da água com atenção plena."],"duracao":"5–10 min"},{"id":82,"titulo":"Dança Devocional da Sabedoria","origem":"Sabedoria","elemento":"Pentáculo de Pérola","essencia":"Um movimento que traz a energia da paixão para cima, até a cabeça, facilitando a comunicação da sabedoria interior.","passos":["Forme um triângulo com as mãos, polegares e indicadores se tocando, na altura do ventre.","Balance o corpo para frente e para trás, sentindo a energia subir.","Permita que essa energia alcance a cabeça, conectando corpo e expressão."],"duracao":"5 min"},{"id":83,"titulo":"Convocando os Deuses de Feri — Twr e Mari","origem":"Conectando-se aos Deuses de Feri","elemento":"Divindades","essencia":"Um convite a duas divindades maduras, ligadas à força plena, à fertilidade e à sabedoria sensual da terra.","passos":["Acenda uma vela e dedique um tempo de quietude a essas duas presenças.","Pergunte-se onde, na sua vida, força e compaixão precisam se equilibrar.","Consulte o capítulo do livro para a invocação completa, se quiser recitá-la."],"duracao":"15–20 min"}]}]},{"numero":6,"titulo":"Norte: Dando à Luz Nossa Inteireza","semanas":[{"numero":1,"atividades":[{"id":84,"titulo":"Planos de Estabilidade","origem":"O Cubo e o Pentáculo","elemento":"Terra","essencia":"Uma leitura de tarô (ou simples reflexão) sobre as seis bases da vida: prática espiritual, casa/relações, corpo, emoções, dinheiro/trabalho e natureza.","passos":["Liste as seis áreas: espiritualidade, casa/relações, corpo, emoções, dinheiro/trabalho, natureza.","Para cada uma, pergunte-se: isso me dá estabilidade, ou já virou estagnação?","Se usar cartas de tarô, tire uma para cada área e reflita sobre o que ela revela."],"duracao":"20–30 min"},{"id":85,"titulo":"Sendo Pai/Mãe das Próprias Mudanças","origem":"O Cubo e o Pentáculo","elemento":"Terra","essencia":"Revisitar as seis áreas de vida um mês depois, perguntando-se quais mudanças realmente precisam ser feitas.","passos":["Retome as seis categorias do exercício anterior e liste como cada uma se manifesta hoje na prática.","Deixe essa lista 'descansar' por um mês.","Depois, pergunte-se: o que eu quero fazer com essa informação? Que mudanças são necessárias?"],"duracao":"revisão mensal"},{"id":86,"titulo":"Fazendo um Jejum de Palavras","origem":"O Cubo e o Pentáculo","elemento":"Terra","essencia":"Vinte e quatro horas de silêncio voluntário, como prática de aprofundamento e escuta interior.","passos":["Escolha um período de 24 horas para não falar.","Avise as pessoas à sua volta com antecedência.","Ao romper o silêncio, escolha com cuidado as primeiras palavras que vai dizer."],"duracao":"24 horas"},{"id":87,"titulo":"Sentando como uma Montanha","origem":"O Cubo e o Pentáculo","elemento":"Terra","essencia":"Uma meditação sentada que usa a imagem de uma montanha — firme por fora, com uma caverna de quietude por dentro.","passos":["Sente-se com postura ereta e relaxada, sentindo ossos e músculos.","Imagine seu corpo como uma montanha, com uma caverna de silêncio se abrindo na barriga.","Permaneça ali, sentindo uma poça de quietude ainda mais profunda dentro da caverna.","Ao terminar, levante-se mantendo a consciência dos ossos, da caverna e da poça."],"duracao":"10–15 min"}]},{"numero":2,"atividades":[{"id":88,"titulo":"Encontro com o Guardião do Norte","origem":"Guardião do Norte — Mãe Negra","elemento":"Guardiões","essencia":"Encontrar o Guardião da terra e da estabilidade, pedindo silêncio fértil e percepção profunda.","passos":["Abra a esfera sagrada e acenda uma vela verde-escura ou preta voltado(a) para o Norte.","Crie uma saudação própria a esse Guardião da terra, pedindo estabilidade e silêncio fecundo.","Permaneça em silêncio recebendo a presença; anote o que perceber.","Agradeça e despeça-se à sua maneira ao terminar."],"duracao":"20–30 min"},{"id":89,"titulo":"O Que Você Está Cultivando?","origem":"Guardião do Norte — Mãe Negra","elemento":"Terra","essencia":"Um pequeno compromisso de ações concretas de cuidado com a terra e a comunidade ao seu redor.","passos":["Escolha uma ação de cuidado com a terra ou a comunidade: andar mais a pé, plantar algo, fazer compostagem, ajudar em um mutirão.","Pratique essa ação ao longo do mês.","Observe o que isso revela sobre o que você realmente quer nutrir na vida."],"duracao":"ao longo do mês"},{"id":90,"titulo":"Seu Corpo Sagrado","origem":"Guardião do Norte — Mãe Negra","elemento":"Terra","essencia":"Um mês de observação gentil dos próprios hábitos de alimentação, movimento e cuidado corporal, sem julgamento.","passos":["Durante um mês, observe seus hábitos alimentares: o que nutre você de verdade?","Note como você se move — caminha, fica muito tempo parado(a), evita esforço físico?","Anote pequenas mudanças que pareçam gentis e sustentáveis, sem se cobrar demais."],"duracao":"ao longo do mês"},{"id":91,"titulo":"Escutando Seu Corpo","origem":"Guardião do Norte — Mãe Negra","elemento":"Terra","essencia":"Ao longo de um ou dois meses, observar como você responde aos pedidos do mundo — dizendo sim demais, ou recusando demais.","passos":["Durante algumas semanas, observe se você diz sim a tudo ou recusa demais os convites da vida.","Pergunte-se: estou usando bem meus talentos e cuidando da minha saúde física e emocional?","Ajuste, se precisar, um padrão que você percebeu não servir mais."],"duracao":"1–2 meses"}]},{"numero":3,"atividades":[{"id":92,"titulo":"Terra Abundante","origem":"Guardião do Norte — Mãe Negra","elemento":"Terra","essencia":"Um mês de pequenos gestos de generosidade material, observando como isso transforma sua relação com o dinheiro.","passos":["Durante um mês, deixe gorjetas um pouco maiores do que o habitual.","Sorria para algumas pessoas por dia e observe o que acontece.","Sempre que um pensamento de escassez surgir, troque-o conscientemente por um gesto pequeno de generosidade."],"duracao":"ao longo do mês"},{"id":93,"titulo":"Abrindo-se à Generosidade","origem":"Guardião do Norte — Mãe Negra","elemento":"Terra","essencia":"Uma escrita cronometrada para destravar seus pensamentos e sentimentos sobre dinheiro.","passos":["Separe papel e cronômetro de seis minutos.","Escreva sem parar a partir da frase 'Dinheiro é...', deixando fluir tudo o que vier.","Releia depois e note padrões — medo, culpa, desejo — que apareceram."],"duracao":"10 min"},{"id":94,"titulo":"Abraçando a Morte","origem":"Guardião do Norte — Mãe Negra","elemento":"Terra","essencia":"Olhar para os próprios ciclos de fim e renovação, e decidir conscientemente o que precisa ser deixado ir.","passos":["Pergunte-se: o que precisa terminar para que algo novo possa crescer?","Reveja relações, hábitos ou objetos que já não servem e decida o que liberar.","Faça uma limpeza física simbólica — uma gaveta, um armário, plantas que precisam de poda."],"duracao":"20–30 min"},{"id":95,"titulo":"A Tumba do Nascimento","origem":"A Tumba do Nascimento","elemento":"Terra","essencia":"Dar um 'túmulo' temporário às mágoas e queixas que você carrega, para que algo novo tenha espaço de nascer.","passos":["Quando notar uma queixa antiga voltando, imagine dando a ela um lugar para 'dormir', em vez de alimentá-la.","Respire, sinta os pés no chão e olhe com atenção para as pessoas à sua volta.","Pergunte-se o que, em você, está pronto para nascer enquanto essa outra parte descansa."],"duracao":"10 min"}]},{"numero":4,"atividades":[{"id":96,"titulo":"Fluindo Entre os Pentáculos","origem":"A Tumba do Nascimento","elemento":"Pentáculo de Ferro/Pérola","essencia":"Uma meditação que faz a energia circular entre os pontos do Pentáculo de Ferro e do Pentáculo de Pérola, sentindo como um alimenta o outro.","passos":["Rode o Pentáculo de Ferro pelo corpo (sexo, orgulho, eu, poder, paixão) até sentir a energia fluindo rápido e claro.","Deixe cada ponto de Ferro se transformar em seu correspondente de Pérola (sexo→amor, orgulho→lei, etc.).","Sinta a dupla energia, vermelha e perolada, te sustentando ao mesmo tempo.","Sele com as mãos no coração e na barriga."],"duracao":"15–20 min"},{"id":97,"titulo":"Caminhando os Pentáculos","origem":"A Tumba do Nascimento","elemento":"Pentáculo de Ferro/Pérola","essencia":"Uma meditação caminhando, repetindo mentalmente os dez pontos dos dois pentáculos como um mantra.","passos":["Caminhe em um ritmo tranquilo.","A cada passo, repita mentalmente um dos pontos: sexo, amor, orgulho, lei, eu, conhecimento, poder, liberdade, paixão, sabedoria.","Deixe os conceitos penetrarem mais profundamente a cada repetição."],"duracao":"10–15 min"},{"id":98,"titulo":"Feitiço para se Tornar Inteiro(a)","origem":"A Tumba do Nascimento","elemento":"Pentáculo de Ferro/Pérola","essencia":"Um pequeno feitiço de invocação, ligando cada ponto de Ferro ao seu correspondente de Pérola, na posição de estrela.","passos":["Fique de pé na posição de estrela, braços e pernas abertos.","Respire e, em silêncio ou em voz baixa, afirme a ligação entre cada par: sexo e amor, orgulho e lei, eu e conhecimento, poder e liberdade, paixão e sabedoria.","Termine afirmando que, pela inteireza, você invoca vida."],"duracao":"10 min"},{"id":99,"titulo":"Convocando os Deuses de Feri — Anna e Arddu","origem":"Conectando-se aos Deuses de Feri","elemento":"Divindades","essencia":"Um convite a duas divindades guerreiras e antigas, ligadas à morte, à transformação e ao silêncio da meia-noite.","passos":["Acenda uma vela escura e dedique um tempo de quietude a essas duas presenças.","Pergunte-se o que, em você, está pronto para ser cortado ou deixado ir.","Consulte o capítulo do livro para a invocação completa, se quiser recitá-la."],"duracao":"15–20 min"}]}]},{"numero":7,"titulo":"Poderes de Acima: Erguendo-se e Sonhando","semanas":[{"numero":1,"atividades":[{"id":100,"titulo":"Amando o Rosto no Espelho","origem":"Amando o Rosto no Espelho","elemento":"Espelhos","essencia":"Reconhecer, diante do próprio reflexo, que o autodesprezo não leva a lugar nenhum — só o amor por si permite criar.","passos":["Olhe-se em um espelho e respire profundamente.","Repita para si mesmo(a): 'eu posso ser grande e bonito(a) assim como sou'.","Permita-se sentir, ainda que por um instante, que você pode ocupar espaço no mundo."],"duracao":"5 min"},{"id":101,"titulo":"Olhando no Espelho de Prata","origem":"Olhando no Espelho de Prata","elemento":"Espelhos","essencia":"Um exercício diário, por um ciclo lunar inteiro, de olhar nos próprios olhos e dizer 'eu te amo' em voz alta.","passos":["Por um mês, todos os dias, acenda uma vela e olhe-se de verdade no espelho.","Observe o rosto sem pressa — as linhas, os olhos, as marcas do tempo — sem julgamento.","Diga em voz alta, três vezes: 'eu te amo', a última vez incluindo seu próprio nome."],"duracao":"5 min por dia, durante um mês"},{"id":102,"titulo":"Repousando nos Braços do Amor","origem":"Repousando nos Braços do Amor","elemento":"Espelhos","essencia":"Uma prática noturna, durante um ciclo lunar, de se imaginar acolhido(a) e amado(a) ao adormecer.","passos":["Antes de dormir, note em que fase está a lua.","Deite-se e relaxe profundamente, soltando a tensão do pescoço, das costas e das pernas.","Imagine-se envolto(a) por braços gentis, sentindo-se seguro(a), amado(a) e cuidado(a) enquanto adormece."],"duracao":"5–10 min, antes de dormir"}]},{"numero":2,"atividades":[{"id":103,"titulo":"Encontro com o Guardião de Acima","origem":"Guardião de Acima — Brilho do Céu","elemento":"Guardiões","essencia":"Encontrar o Guardião dos espaços além de nós, pedindo expansão e visão de possibilidades maiores.","passos":["Abra a esfera sagrada e acenda uma vela violeta ou preta, olhando para cima.","Crie uma saudação própria a esse Guardião do alto, pedindo expansão e visão.","Permaneça em silêncio recebendo a presença; anote o que perceber.","Agradeça e despeça-se à sua maneira ao terminar."],"duracao":"20–30 min"},{"id":104,"titulo":"Rastreando Seus Sonhos Noturnos","origem":"Guardião de Acima — Brilho do Céu","elemento":"Sonhos","essencia":"Cultivar a lembrança dos sonhos como uma porta de entrada para o inconsciente e o trabalho espiritual.","passos":["Antes de dormir, defina a intenção de lembrar pelo menos um sonho.","Ao despertar, anote imediatamente qualquer imagem, sensação ou fragmento, mesmo que pareça pouco.","Com o tempo, releia o caderno em busca de padrões recorrentes."],"duracao":"todas as noites, por algumas semanas"},{"id":105,"titulo":"Engajando Seus Sonhos Diurnos","origem":"Guardião de Acima — Brilho do Céu","elemento":"Sonhos","essencia":"Examinar de perto o que você mais deseja, e o que te impede de se sentir merecedor(a) disso.","passos":["Pergunte-se: qual é meu desejo mais profundo?","Imagine como seria a vida se esse desejo já fosse realidade.","Note se, ao imaginar, o desejo continua fazendo sentido ou se ele já cumpriu seu papel de te apontar uma direção."],"duracao":"15 min"}]},{"numero":3,"atividades":[{"id":106,"titulo":"Erguendo-se ao Encontro do Seu Desejo","origem":"Guardião de Acima — Brilho do Céu","elemento":"Sonhos","essencia":"Reconhecer o próprio direito à abundância, à beleza e ao orgulho, em vez de permanecer 'adormecido(a)'.","passos":["Pergunte-se: o que eu temo? O que eu desejo?","Permita-se, por um momento, imaginar-se rico(a), bonito(a) e orgulhoso(a) de quem você é.","Escolha uma pequena ação concreta que expresse esse reconhecimento nesta semana."],"duracao":"10–15 min"},{"id":107,"titulo":"Vendo o Reflexo Negro da Beleza","origem":"Vendo o Reflexo Negro da Beleza","elemento":"Espelhos","essencia":"Um trabalho de escrutínio (escrying) com um espelho negro, para encontrar partes de si que só emergem na escuridão.","passos":["Acenda uma vela e alinhe sua alma tríplice diante de um espelho negro (ou uma superfície bem escura e reflexiva).","Olhe seu reflexo com o olhar suavizado e pergunte: 'quem é você?'","Anote ou apenas sinta o que emergir, sem pressa de entender tudo de imediato."],"duracao":"15–20 min"},{"id":108,"titulo":"Equilibrando Imagem e Realidade","origem":"Equilibrando Imagem e Realidade","elemento":"Espelhos","essencia":"Observar como você ocupa espaço no mundo — se demais, escondendo insegurança, ou de menos, evitando ser notado(a).","passos":["Pergunte-se: como eu evito que as pessoas se aproximem de mim?","Observe se você costuma se fazer 'grande demais' ou 'pequeno demais' em situações sociais.","Escolha, por uma semana, afirmar seu verdadeiro tamanho — nem mais, nem menos."],"duracao":"15 min, com prática ao longo da semana"}]},{"numero":4,"atividades":[{"id":109,"titulo":"Atravessando a Esfera Azul","origem":"Atravessando a Esfera Azul","elemento":"Viagem Astral","essencia":"Uma primeira introdução segura à viagem astral, expandindo e depois recolhendo a própria esfera de energia.","passos":["Abra a esfera sagrada por dentro (ver exercício do Capítulo 1) e imagine uma segunda camada se expandindo ao redor.","Deixe-se flutuar dentro desse espaço maior por alguns minutos.","Quando quiser voltar, sinta seu corpo espiritual afundando de volta ao corpo físico.","Deixe a esfera maior encolher de volta, devagar, até dissolver-se no éter."],"duracao":"15–20 min"},{"id":110,"titulo":"Mais Viagem Astral","origem":"Mais Viagem Astral","elemento":"Viagem Astral","essencia":"Uma viagem astral mais livre, deitado(a) em ambiente escuro, escolhendo um destino simples para explorar.","passos":["Deite-se em um quarto com pouca luz e visualize os detalhes do ambiente ao seu redor.","Imagine-se leve, talvez flutuando, e escolha um destino simples — outro cômodo, uma rua próxima.","Observe o que vê e sente nesse estado, sem se preocupar em entender tudo.","Ao voltar, sinta seu corpo te chamando de volta e entre nele com calma."],"duracao":"15–20 min"},{"id":111,"titulo":"Jornada até a Deusa Estelar","origem":"Jornada até a Deusa Estelar","elemento":"Viagem Astral","essencia":"Uma viagem astral guiada ao encontro da fonte e mãe de tudo, recebendo abundância e retornando com gratidão.","passos":["Alinhe sua alma tríplice e relaxe profundamente, deixando seu eu espiritual viajar para fora.","Imagine-se indo ao encontro de uma presença vasta e nutridora, fonte de tudo o que existe.","Receba o que vier dessa presença — insight, cura, sensação de abundância.","Agradeça e retorne com calma ao seu corpo, sentindo-se de volta, inteiro(a)."],"duracao":"20–30 min"}]}]},{"numero":8,"titulo":"Poderes de Abaixo: Iluminando a Escuridão","semanas":[{"numero":1,"atividades":[{"id":112,"titulo":"Cozinhando Mentiras em Dons","origem":"Cozinhando Mentiras em Dons","elemento":"Alquimia","essencia":"Um pequeno ritual de fogo em caldeirão para 'queimar' mentiras e padrões falsos, recebendo em troca um dom simbólico.","passos":["Em um recipiente seguro para fogo (com supervisão e cuidado), prepare uma pequena chama controlada.","Olhe para as chamas e, mentalmente, jogue nelas convenções e mentiras que você está cansado(a) de sustentar.","Peça um dom em troca — coragem, humor, abertura — e receba-o simbolicamente, passando a mão sobre o fogo a uma distância segura.","Deixe o fogo se apagar com segurança antes de encerrar."],"duracao":"20–30 min, com cuidado e segurança com fogo"},{"id":113,"titulo":"Cozinhando Possibilidades","origem":"Cozinhando Possibilidades","elemento":"Alquimia","essencia":"Preparar uma sopa ou guisado como ato simbólico de nutrir o que você precisa agora — coragem, descanso, paciência.","passos":["Prepare uma sopa ou guisado escolhendo os ingredientes com atenção e intenção.","Enquanto corta e cozinha, pergunte-se: o que eu quero alimentar em mim agora?","Coma a sopa com gratidão, sentindo-a como nutrição também para a alma."],"duracao":"30–60 min"},{"id":114,"titulo":"Saltando o Fogo","origem":"Saltando o Fogo","elemento":"Alquimia","essencia":"Um ritual sazonal (tradicionalmente em Beltane, 1º de maio) de pular uma pequena fogueira para limpar o que precisa ser transformado.","passos":["Com toda a segurança necessária, prepare uma pequena fogueira em um local apropriado.","Carregue o fogo com sua intenção: o que você quer que ele leve embora ou revitalize.","Salte sobre as chamas (a uma altura segura) quantas vezes quiser.","Apague o fogo com cuidado e limpe o espaço ao terminar."],"duracao":"20–30 min, com segurança"}]},{"numero":2,"atividades":[{"id":115,"titulo":"Encontro com o Guardião de Abaixo","origem":"Guardião de Abaixo — Fogo na Terra","elemento":"Guardiões","essencia":"Encontrar o Guardião das profundezas, pedindo coragem para mergulhar nos próprios espaços escuros.","passos":["Abra a esfera sagrada e acenda uma vela vermelha ou laranja, voltado(a) para o centro/abaixo.","Crie uma saudação própria a esse Guardião das profundezas, pedindo coragem.","Permaneça em silêncio recebendo a presença; anote o que perceber.","Agradeça e despeça-se à sua maneira ao terminar."],"duracao":"20–30 min"},{"id":116,"titulo":"Nomeando Suas Emoções Escondidas","origem":"Engajando Seus Medos","elemento":"Sombra","essencia":"Aprender a notar e nomear os pequenos desconfortos do dia a dia, como primeiro passo para enfrentar medos ocultos.","passos":["Carregue um caderno e anote momentos de desconforto ao longo do dia.","Tente sentir que emoção está por baixo desse desconforto.","No fim do processo, nomeie o padrão ou medo que se repete."],"duracao":"ao longo de algumas semanas"},{"id":117,"titulo":"Não Acolhendo a Própria Fraqueza","origem":"A Ética do Guerreiro","elemento":"Sombra","essencia":"Duas partes: parar de se anestesiar com hábitos de conforto, e depois observar como você justifica suas próprias mentiras.","passos":["Parte 1 — Por uma semana, evite seus hábitos automáticos de conforto/anestesia (telas em excesso, comida, álcool) e observe como se sente.","Parte 2 — Observe como você justifica suas próprias mentiras ou as de outras pessoas, e por quê."],"duracao":"1 semana"}]},{"numero":3,"atividades":[{"id":118,"titulo":"Encarando os Pentáculos da Ferrugem e do Dourado","origem":"Encarando os Pentáculos da Ferrugem e do Dourado","elemento":"Sombra","essencia":"Sentir, de propósito, o que acontece quando os pontos do Pentáculo de Ferro saem do equilíbrio — virando seus opostos sombrios.","passos":["Rode o Pentáculo de Ferro pelo corpo até sentir-se carregado(a).","Deixe, com cuidado, cada ponto deslizar para seu extremo sombrio (sexo→impotência ou ganância, orgulho→vergonha, etc.) só para reconhecer a sensação.","Volte a rodar o Pentáculo de Ferro algumas vezes para reequilibrar e limpar a energia."],"duracao":"15–20 min"},{"id":119,"titulo":"Alcançando Além dos Limites","origem":"Encarando os Pentáculos da Ferrugem e do Dourado","elemento":"Sombra","essencia":"Um exercício em dupla para sentir, no corpo, o que é viver sempre alcançando a aprovação de outra pessoa.","passos":["Com um(a) parceiro(a), fique em pé em um pé só, esticando-se ao máximo na direção da outra pessoa.","Sinta o que é 'alcançar' por aprovação ou para suprir a necessidade de outra pessoa.","Depois, conversem sobre como essa sensação aparece (ou não) na vida cotidiana de cada um."],"duracao":"10–15 min, em dupla"},{"id":120,"titulo":"Escrita Automática da Sombra","origem":"Encarando os Pentáculos da Ferrugem e do Dourado","elemento":"Sombra","essencia":"Usar a escrita rápida e sem censura para explorar a vergonha — ou qualquer ponto do Pentáculo de Ferro que pareça fraco ou ausente.","passos":["Escreva sem parar sobre aquilo que te causa vergonha e que você guarda em segredo.","Inclua também momentos em que você se sentiu superior ou se exibiu demais.","Releia depois, com compaixão por quem escreveu aquilo."],"duracao":"10 min"}]},{"numero":4,"atividades":[{"id":121,"titulo":"Reequilibrando a Paixão","origem":"Encarando os Pentáculos da Ferrugem e do Dourado","elemento":"Sombra","essencia":"Uma viagem guiada entre a obsessão e a apatia, até encontrar a paixão genuína no meio do caminho.","passos":["Relaxe profundamente e deixe-se 'viajar' mentalmente até um tempo em que a paixão te dominava por completo.","Observe o que havia de obsessivo nessa lembrança e deixe-o se dissipar.","Pergunte-se: o que eu desejo agora, sem julgamento?","Volte ao presente e diga em voz alta, ou escreva, essa paixão atual."],"duracao":"15–20 min"},{"id":122,"titulo":"Se For Rígido, Vou Quebrar","origem":"Se For Rígido, Vou Quebrar","elemento":"Sombra","essencia":"Um exercício físico em dupla para sentir, no corpo, a diferença entre rigidez defensiva e verdadeira estabilidade.","passos":["Com um(a) parceiro(a), fique em uma postura rígida e desafiadora — pés firmes, punhos cerrados, queixo erguido.","Peça à pessoa para empurrar e provocar gentilmente, enquanto você tenta manter a postura.","Observe quanto tempo leva para você se recompor cada vez, e como essa rigidez se sente no corpo.","Ao terminar, agradeçam um ao outro e sacudam o corpo para soltar a energia."],"duracao":"10–15 min, em dupla"}]}]},{"numero":9,"titulo":"Centro: Abrindo os Portões","semanas":[{"numero":1,"atividades":[{"id":123,"titulo":"O Imperador Está Nu","origem":"Despertando Seu Coração Negro","elemento":"Sombra","essencia":"Aprender a notar o pequeno sinal interno de 'isso não está certo', sem precisar agir imediatamente sobre ele.","passos":["Ao longo do dia, perceba quando uma vozinha interna diz 'isso não está certo'.","Não precisa reagir na hora — apenas anote quando e em que situações isso aconteceu.","No fim do dia, observe o padrão: o que costuma disparar essa sensação em você?"],"duracao":"ao longo do dia"},{"id":124,"titulo":"Encontro com o Guardião do Centro","origem":"Guardião do Centro — Guardião do Coração Negro","elemento":"Guardiões","essencia":"Encontrar o Guardião dos Portões, o Guardião do Coração Negro — uma presença que é, em certo sentido, você mesmo(a).","passos":["Abra a esfera sagrada e acenda uma vela roxa ou preta voltado(a) para o Centro.","Crie uma saudação própria a esse Guardião dos Portões, pedindo clareza e inocência sem vergonha.","Permaneça em silêncio sentindo seu próprio coração batendo, recebendo a presença.","Agradeça e despeça-se à sua maneira ao terminar."],"duracao":"20–30 min"},{"id":125,"titulo":"Dançando com Seu Amante-Sombra","origem":"Dançando com Seu Amante-Sombra","elemento":"Sombra","essencia":"Uma jornada profunda para encontrar e fazer as pazes com seu 'duplo' interior, sua sombra pessoal.","passos":["Respire em ciclos de quatro tempos até se sentir pleno(a) de força vital.","Imagine, com a respiração, formando uma imagem de si mesmo(a) à sua frente — seu duplo.","Deixe esse duplo se transformar lentamente em sua Sombra, sua polaridade interior.","Em imaginação, encontre-se com essa Sombra em um lugar profundo e seguro, e reconheça-a com respeito.","Quando terminar, deixe a imagem se dissolver de volta, suavemente, até você se sentir inteiramente em seu próprio corpo."],"duracao":"20–30 min"}]},{"numero":2,"atividades":[{"id":126,"titulo":"Perdão como Caminho de Poder","origem":"Dançando com Seu Amante-Sombra","elemento":"Sombra","essencia":"Reconhecer um erro antigo que você ainda carrega, e praticar pedir perdão de verdade a alguém esta semana.","passos":["Pergunte-se: o que eu ainda não consegui me perdoar?","Observe como esse peso cresce quanto mais tempo você o carrega em silêncio.","Esta semana, peça perdão a uma pessoa que você machucou — por carta, ligação ou conversa — e note a energia que se libera."],"duracao":"1 semana"},{"id":127,"titulo":"O Rito de Desatar","origem":"Dançando com Seu Amante-Sombra","elemento":"Sombra","essencia":"Um ritual simbólico, usando um copo de água, para soltar aquilo que está emaranhado, machucado ou preso dentro de você.","passos":["Alinhe sua alma tríplice e relaxe profundamente.","Forme com as mãos a imagem de um 'ovo' contendo tudo que está emaranhado em você.","Solte esse ovo com um som (um suspiro forte, um 'Ah') sobre um copo de água, liberando a energia ali.","Beba ou derrame essa água como símbolo de renovação."],"duracao":"10–15 min"},{"id":128,"titulo":"O Pentáculo Violeta","origem":"O Pentáculo Violeta","elemento":"Espírito","essencia":"Uma meditação que abre uma coluna violeta de espírito ao centro da esfera sagrada, ligando Acima, Abaixo e Centro.","passos":["Abra a esfera sagrada e imagine um pentáculo violeta girando acima e abaixo de você.","Sinta uma coluna violeta de luz se abrindo no centro, ligando sexo, amor, espírito e éter.","Permaneça ali, sentindo-se alto(a) e profundo(a) ao mesmo tempo.","Para encerrar, deixe os pentáculos se dissiparem e feche a esfera com gratidão."],"duracao":"15–20 min"}]},{"numero":3,"atividades":[{"id":129,"titulo":"Honestidade","origem":"O Pentáculo Violeta","elemento":"Espírito","essencia":"Uma escrita cronometrada para examinar como você reage a verdades difíceis que outras pessoas trazem para você.","passos":["Lembre-se de uma vez recente em que alguém te questionou ou te confrontou com uma verdade difícil.","Respire, levando a atenção ao coração e depois à barriga.","Escreva, sem parar, sobre o que essa situação revelou em você."],"duracao":"10 min"},{"id":130,"titulo":"Usando Suas Ferramentas para Sustentar a Verdade","origem":"O Pentáculo Violeta","elemento":"Espírito","essencia":"Revisitar cada ferramenta ritual (varinha, lâmina, cálice, cubo, espelho negro, caldeirão) como uma lente diferente sobre sua própria verdade.","passos":["Para cada ferramenta — varinha, lâmina, cálice, cubo, espelho negro, caldeirão — pergunte-se o que ela revela sobre sua verdade atual.","Anote uma frase curta para cada uma.","Escolha a ferramenta que falou mais alto e aprofunde-se nela por mais alguns minutos."],"duracao":"20–30 min"},{"id":131,"titulo":"Respiração Revitalizante","origem":"O Pentáculo Violeta","elemento":"Espírito","essencia":"Uma respiração que percorre os centros de energia do corpo, fortalecendo a capacidade de viver e falar sua verdade.","passos":["A cada expiração, direcione o ar por um centro diferente do corpo: base, sexo, vontade, coração, garganta, olhos, coroa.","Ao final, faça uma breve oração silenciosa para viver, falar e sonhar sua verdade.","Repita essa prática por uma semana e observe mudanças na sua postura e na sua fala."],"duracao":"10 min, por uma semana"}]},{"numero":4,"atividades":[{"id":132,"titulo":"Integração e Seguindo Adiante","origem":"O Pentáculo Violeta","elemento":"Espírito","essencia":"Reconhecer em que ponto da própria jornada você está, e fortalecer a prática quando a vida pede mais de você.","passos":["Pergunte-se: como estou indo agora — bem, mal, no limite?","Se estiver em um momento de crescimento ou responsabilidade maior, acrescente algo simples à sua prática diária.","Lembre-se de que o desconforto antes de um avanço costuma significar que algo está mudando."],"duracao":"15 min"},{"id":133,"titulo":"Círculos até o Amor","origem":"O Pentáculo Violeta","elemento":"Espírito","essencia":"Uma caminhada por quatro círculos simbólicos — coragem, aceitação, esperança e amor — terminando envolto(a) pelo último.","passos":["Garanta espaço para dar quatro passos à frente.","Dê um passo e entre no círculo da coragem, sentindo-a te encher.","Dê outro passo, entrando no círculo da aceitação; depois outro, no da esperança.","No último passo, entre no círculo do amor e permita-se ser completamente envolto(a) por ele."],"duracao":"15–20 min"}]}]},{"numero":10,"titulo":"Esfera Sagrada: Fechando o Círculo, Abrindo o Mundo","semanas":[{"numero":1,"atividades":[{"id":134,"titulo":"Escutando Seu Nome Profundo","origem":"Escutando Seu Nome Profundo","elemento":"Fechamento","essencia":"Um pedido contemplativo, em um lugar selvagem ou em banho ritual, por um nome que revele sua essência mais verdadeira.","passos":["Vá a um lugar selvagem ou prepare um banho ritual, e reserve um tempo a sós para escutar.","Convide seus Guardiões, divindades ou guias para acompanhá-lo(a).","Deixe os pensamentos sobre sua vida fluírem e depois se aquietarem.","Peça um nome verdadeiro, que sirva de chave para você — e tenha paciência: ele pode não vir de imediato."],"duracao":"20–30 min"},{"id":135,"titulo":"Engajando Seu Eu Completo","origem":"Engajando Seu Eu Completo","elemento":"Fechamento","essencia":"Reconhecer que cada momento do cotidiano — uma ligação, uma fila, uma conversa — é matéria-prima para o próprio crescimento.","passos":["Pergunte-se: qual é meu desafio comigo mesmo(a) agora?","Ao longo do dia, escolha um momento comum (uma espera, uma tarefa repetitiva) e traga atenção plena a ele.","Observe o que muda quando você encara esse momento como uma oportunidade de crescimento, não como um incômodo."],"duracao":"ao longo do dia"}]},{"numero":2,"atividades":[{"id":136,"titulo":"Evolução e Comunidade","origem":"Evolução e Comunidade","elemento":"Fechamento","essencia":"Olhar para como você se relaciona com as comunidades das quais faz parte — família, trabalho, grupo espiritual.","passos":["Pergunte-se: como eu funciono dentro das minhas comunidades?","Reflita sobre quais práticas pessoais ajudam (ou dificultam) sua comunicação com os outros.","Anote como sua visão de vida pessoal se conecta às suas esperanças para o coletivo."],"duracao":"15–20 min"},{"id":137,"titulo":"Rito de Intenção e Dedicação","origem":"Encontrando um(a) Mestre(a)","elemento":"Fechamento","essencia":"Um ritual formal e pessoal de dedicação ao próprio caminho espiritual, pedindo clareza sobre os próximos passos do aprendizado.","passos":["Prepare seu espaço, limpe-o e monte um altar com velas e oferendas.","Abra a esfera sagrada e convide Guardiões, divindades e aliados que desejar.","Declare em voz alta, com suas próprias palavras, sua intenção de se dedicar ao caminho de autoconhecimento e integração.","Se estiver buscando orientação, peça que o caminho certo (um mestre, um livro, uma comunidade) lhe seja mostrado.","Agradeça, feche a esfera e confie que a intenção plantada vai se desdobrar com o tempo."],"duracao":"30–45 min"}]},{"numero":3,"atividades":[{"id":138,"titulo":"Lembre-se, Você É um Deus","origem":"Lembre-se, Você É um Deus","elemento":"Fechamento","essencia":"Inspirado em uma história clássica: lembrar-se da própria divindade interior nos momentos em que o medo, a raiva ou a tristeza ameaçam te dominar.","passos":["Pergunte-se: quando foi a última vez que precisei me lembrar da minha própria grandeza?","Na próxima vez que sentir medo, tristeza, raiva ou inveja, respire e dê espaço para a emoção, sem deixar que ela te domine por completo.","Lembre-se, em silêncio: 'eu carrego mais do que esta emoção; eu também sou capaz de grandeza'."],"duracao":"ao longo do dia, quando necessário"},{"id":139,"titulo":"Encontrando um Terceiro Caminho","origem":"Encontrando um Terceiro Caminho","elemento":"Fechamento","essencia":"Aprender a sentar-se na tensão entre dois impulsos opostos — o 'sim' e o 'não' — em vez de escolher um lado às pressas.","passos":["Pense em um desejo, sonho ou dor atual, e identifique o que em você diz 'sim' e o que diz 'não'.","Em vez de escolher um lado imediatamente, respire e permaneça um momento entre as duas vozes.","Observe o que emerge dessa tensão sustentada, sem pressa de resolver."],"duracao":"15 min"}]},{"numero":4,"atividades":[{"id":140,"titulo":"Encontrando Seu Trabalho no Mundo","origem":"Encontrando Seu Trabalho no Mundo","elemento":"Fechamento","essencia":"Perguntas simples e diretas para localizar o que você sente como sua verdadeira contribuição ao mundo.","passos":["Pergunte-se: o que eu almejo? Como posso servir? O que me alimenta?","Se puder, faça também uma tiragem de tarô ou um momento de escrita automática sobre essas perguntas.","Reserve um tempo de silêncio só para sentar com essas questões, sem precisar resolvê-las de imediato."],"duracao":"20–30 min"},{"id":141,"titulo":"Fechando a Esfera e Abrindo o Mundo","origem":"Fechando a Esfera e Abrindo o Mundo","elemento":"Fechamento","essencia":"O fechamento ritual de um ciclo de trabalho: agradecer a tudo que foi convidado, e devolver a chama azul à terra.","passos":["Segure sua ferramenta ritual (ou as mãos, se preferir) e agradeça aos Guardiões, ancestrais e Fey que acompanharam seu trabalho.","Aponte sua ferramenta para baixo e depois para cima, imaginando a chama azul retornando a ela.","Mova-se mentalmente pelas quatro direções, soltando a esfera e devolvendo uma centelha de energia ao mundo.","Encerre com uma frase de gratidão de sua própria autoria, sabendo que pode reabrir esse espaço sempre que precisar."],"duracao":"10–15 min"}]}]}];
+const TOTAL_ACTIVITIES = MONTHS.reduce((s,m)=> s + m.semanas.reduce((s2,w)=> s2+w.atividades.length, 0), 0);
+
+/* flatten weeks into a sequential list for prev/next navigation */
+const FLAT_WEEKS = [];
+MONTHS.forEach(m=>{
+  m.semanas.forEach(w=>{
+    FLAT_WEEKS.push({ monthNum:m.numero, monthTitle:m.titulo, weekNum:w.numero, totalWeeksInMonth:m.semanas.length, atividades:w.atividades });
+  });
+});
+const TOTAL_WEEKS = FLAT_WEEKS.length;
+
+/* flat activity list (for índice/search) with month/week context */
+const FLAT_ACTIVITIES = [];
+FLAT_WEEKS.forEach((w, wi)=>{
+  w.atividades.forEach(a=> FLAT_ACTIVITIES.push({ ...a, weekIndex: wi, monthNum:w.monthNum, weekNum:w.weekNum }));
+});
+
+const ELEMENT_COLORS = {
+  "Fundamentos":"#b8954a","Alma Tríplice":"#a89db0","Guardiões":"#9b7ab8",
+  "Pentáculo de Ferro":"#8b3a5c","Pentáculo de Pérola":"#6d4d80","Pentáculo de Ferro/Pérola":"#d4a054",
+  "Vontade":"#9d4568","Terra":"#7aaa80","Divindades":"#d4a054","Ferramentas":"#6b5878",
+  "Espelhos":"#c06080","Sonhos":"#6d4d80","Viagem Astral":"#6b5878","Alquimia":"#7aaa80",
+  "Sombra":"#c06080","Espírito":"#9b7ab8","Fechamento":"#b8954a"
+};
+
+/* ---------- storage layer: window.storage if present, else in-memory ---------- */
+const Store = (() => {
+  let mem = { doneSet: [], weekIndex: 0 };
+  const LS_KEY = 'breviario-da-bruxa:progresso';
+  let hasWS = typeof window.storage !== 'undefined' && !!window.storage;
+  let hasLS = false;
+  try {
+    window.localStorage.setItem('__breviario_test__', '1');
+    window.localStorage.removeItem('__breviario_test__');
+    hasLS = true;
+  } catch (e) { hasLS = false; }
+
+  async function load() {
+    if (hasWS) {
+      try {
+        const r = await window.storage.get('breviario:progresso');
+        if (r && r.value) { mem = JSON.parse(r.value); return mem; }
+      } catch (e) { /* key not found yet */ }
+    }
+    if (hasLS) {
+      try {
+        const raw = window.localStorage.getItem(LS_KEY);
+        if (raw) mem = JSON.parse(raw);
+      } catch (e) { /* ignore corrupt data */ }
+    }
+    return mem;
+  }
+  async function save() {
+    if (hasWS) {
+      try { await window.storage.set('breviario:progresso', JSON.stringify(mem)); }
+      catch (e) { console.warn('Falha ao salvar progresso (window.storage)', e); }
+    }
+    if (hasLS) {
+      try { window.localStorage.setItem(LS_KEY, JSON.stringify(mem)); }
+      catch (e) { console.warn('Falha ao salvar progresso (localStorage)', e); }
+    }
+  }
+  return {
+    async init() { await load(); return mem; },
+    isDone(id) { return mem.doneSet.includes(id); },
+    toggleDone(id) {
+      const i = mem.doneSet.indexOf(id);
+      if (i >= 0) mem.doneSet.splice(i, 1); else mem.doneSet.push(id);
+      save();
+    },
+    countDone() { return mem.doneSet.length; },
+    getWeekIndex() { return mem.weekIndex || 0; },
+    setWeekIndex(i) { mem.weekIndex = i; save(); },
+    reset() { mem = { doneSet: [], weekIndex: 0 }; save(); },
+    persistent: hasWS || hasLS,
+  };
+})();
+
+let activeWeekIndex = 0;
+let pendingHighlightId = null;
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+
+function buildRosette(){
+  const g = document.getElementById('rosettePetals');
+  let html = '';
+  for (let i=0;i<12;i++){
+    const a = (i*30) * Math.PI/180;
+    const x1 = 100 + Math.cos(a)*42, y1 = 100 + Math.sin(a)*42;
+    const x2 = 100 + Math.cos(a)*78, y2 = 100 + Math.sin(a)*78;
+    html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  }
+  g.innerHTML = html;
+}
+
+function activityCardHTML(a, openId){
+  const color = ELEMENT_COLORS[a.elemento] || '#b8954a';
+  const done = Store.isDone(a.id);
+  const open = (openId === a.id);
+  return `
+  <div class="activity ${done?'done':''} ${open?'open':''}" data-id="${a.id}">
+    <div class="activity-head">
+      <span class="activity-check" data-action="toggle-done"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+      <div class="activity-headtext" data-action="toggle-open">
+        <div class="activity-title">${a.titulo}</div>
+        <div class="activity-tags">
+          <span class="badge" style="color:${color}">${a.elemento}</span>
+          <span class="badge duracao">${a.duracao}</span>
+        </div>
+      </div>
+      <span class="activity-chevron" data-action="toggle-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></span>
+    </div>
+    <div class="activity-body">
+      <div class="activity-origem">${a.origem}</div>
+      <div class="essencia-box">${a.essencia}</div>
+      <ul class="steps">
+        ${a.passos.map((s,i)=>`<li class="step" data-i="${i}">
+          <span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+          <span class="step-text">${s}</span>
+        </li>`).join('')}
+      </ul>
+      <button class="btn ${done?'complete-active':''}" data-action="mark">${done? 'Concluído ✓ — desmarcar' : 'Marcar como concluído'}</button>
+      <div class="fonte-note">Prática inspirada no capítulo "${a.origem}", de Evolutionary Witchcraft (T. Thorn Coyle).</div>
+    </div>
+  </div>`;
+}
+
+function wireActivityCard(el, a){
+  el.querySelectorAll('[data-action="toggle-open"]').forEach(n=>{
+    n.addEventListener('click', ()=>{
+      const wasOpen = el.classList.contains('open');
+      document.querySelectorAll('#activityList .activity.open').forEach(o=> o.classList.remove('open'));
+      if (!wasOpen) el.classList.add('open');
+    });
+  });
+  el.querySelector('[data-action="toggle-done"]').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    Store.toggleDone(a.id);
+    el.classList.toggle('done');
+    renderActivityList(); // re-render to refresh button text/state cleanly
+  });
+  const markBtn = el.querySelector('[data-action="mark"]');
+  if (markBtn) markBtn.addEventListener('click', ()=>{
+    Store.toggleDone(a.id);
+    renderActivityList(true, a.id);
+  });
+  el.querySelectorAll('.step').forEach(stepEl=>{
+    stepEl.addEventListener('click', ()=> stepEl.classList.toggle('done'));
+  });
+}
+
+function renderActivityList(keepOpen, openId){
+  const week = FLAT_WEEKS[activeWeekIndex];
+  const listEl = document.getElementById('activityList');
+  const currentOpen = keepOpen ? openId : (pendingHighlightId || null);
+  listEl.innerHTML = week.atividades.map(a=> activityCardHTML(a, currentOpen)).join('');
+  listEl.querySelectorAll('.activity').forEach(el=>{
+    const id = parseInt(el.dataset.id,10);
+    const a = week.atividades.find(x=>x.id===id);
+    wireActivityCard(el, a);
+  });
+  pendingHighlightId = null;
+  updateTopProgress();
+  updateCronoCounts();
+}
+
+function buildWeekPicker(){
+  const list = document.getElementById('weekPickerList');
+  list.innerHTML = FLAT_WEEKS.map((w,i)=>
+    `<div class="wp-row" data-i="${i}">
+       <span class="wp-r1">Mês ${pad2(w.monthNum)} · Semana ${w.weekNum}/${w.totalWeeksInMonth}</span>
+       <span class="wp-r2">${w.monthTitle}</span>
+     </div>`
+  ).join('');
+  list.querySelectorAll('.wp-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      renderInicio(parseInt(row.dataset.i,10));
+      closeWeekPicker();
+    });
+  });
+}
+
+function openWeekPicker(){
+  document.querySelectorAll('#weekPickerList .wp-row').forEach(row=>{
+    row.classList.toggle('current', parseInt(row.dataset.i,10) === activeWeekIndex);
+  });
+  const overlay = document.getElementById('weekPickerOverlay');
+  overlay.classList.add('open');
+  const current = overlay.querySelector('.wp-row.current');
+  if (current && typeof current.scrollIntoView === 'function') current.scrollIntoView({block:'center'});
+}
+function closeWeekPicker(){ document.getElementById('weekPickerOverlay').classList.remove('open'); }
+
+document.getElementById('weekPickerBtn').addEventListener('click', openWeekPicker);
+document.getElementById('weekPickerClose').addEventListener('click', closeWeekPicker);
+document.getElementById('weekPickerOverlay').addEventListener('click', (e)=>{
+  if (e.target.id === 'weekPickerOverlay') closeWeekPicker();
+});
+
+function renderInicio(weekIndex){
+  weekIndex = Math.max(0, Math.min(TOTAL_WEEKS-1, weekIndex));
+  activeWeekIndex = weekIndex;
+  Store.setWeekIndex(weekIndex);
+  const w = FLAT_WEEKS[weekIndex];
+  document.getElementById('monthVal').textContent = pad2(w.monthNum);
+  document.getElementById('weekVal').textContent = `Semana ${w.weekNum} de ${w.totalWeeksInMonth}`;
+  document.getElementById('chapterTitle').textContent = w.monthTitle;
+  document.getElementById('wpLine1').textContent = `Mês ${pad2(w.monthNum)} · Semana ${w.weekNum}/${w.totalWeeksInMonth}`;
+  document.getElementById('wpLine2').textContent = w.monthTitle;
+  document.getElementById('btnPrev').disabled = weekIndex<=0;
+  document.getElementById('btnNext').disabled = weekIndex>=TOTAL_WEEKS-1;
+  renderActivityList();
+}
+
+function updateTopProgress(){
+  document.getElementById('topProgress').textContent = `${Store.countDone()}/${TOTAL_ACTIVITIES}`;
+}
+
+document.getElementById('btnPrev').addEventListener('click', ()=> renderInicio(activeWeekIndex-1));
+document.getElementById('btnNext').addEventListener('click', ()=> renderInicio(activeWeekIndex+1));
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  if (confirm('Isso vai apagar todo o progresso salvo. Continuar?')) {
+    Store.reset();
+    renderInicio(0);
+    renderCronograma();
+  }
+});
+
+function goToActivity(act){
+  renderInicio(act.weekIndex);
+  pendingHighlightId = act.id;
+  renderActivityList(true, act.id);
+  switchScreen('inicio');
+  setTimeout(()=>{
+    const el = document.querySelector(`#activityList .activity[data-id="${act.id}"]`);
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 80);
+}
+
+/* ---------- Cronograma (month accordion) ---------- */
+function renderCronograma(){
+  const list = document.getElementById('monthList');
+  let html = '';
+  MONTHS.forEach((m, mi)=>{
+    let doneInMonth = 0, totalInMonth = 0;
+    let weeksHTML = '';
+    m.semanas.forEach(w=>{
+      let chips = '';
+      w.atividades.forEach(a=>{
+        totalInMonth++;
+        const done = Store.isDone(a.id);
+        if (done) doneInMonth++;
+        chips += `<div class="act-chip ${done?'done':''}" data-id="${a.id}"><span class="ac-dot"></span><span class="ac-text">${a.titulo}</span></div>`;
+      });
+      weeksHTML += `<div class="week-section"><div class="week-label">Semana ${w.numero}</div><div class="chip-grid">${chips}</div></div>`;
+    });
+    html += `<div class="month-block ${mi===0?'open':''}" data-month="${mi}">
+      <div class="month-head">
+        <div class="mh-left"><span class="mh-n">Mês ${pad2(m.numero)}</span><span class="mh-t">${m.titulo}</span></div>
+        <div class="mh-right"><span class="mh-count">${doneInMonth}/${totalInMonth}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="month-body">${weeksHTML}</div>
+    </div>`;
+  });
+  list.innerHTML = html;
+
+  list.querySelectorAll('.month-head').forEach(h=> h.addEventListener('click', ()=> h.parentElement.classList.toggle('open')));
+  list.querySelectorAll('.act-chip').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      const id = parseInt(c.dataset.id,10);
+      const act = FLAT_ACTIVITIES.find(a=>a.id===id);
+      if (act) goToActivity(act);
+    });
+  });
+  updateCronoSummary();
+}
+
+function updateCronoCounts(){
+  // refresh chip + month-head done states without rebuilding whole accordion (keeps open/closed state)
+  document.querySelectorAll('.act-chip').forEach(c=>{
+    const id = parseInt(c.dataset.id,10);
+    c.classList.toggle('done', Store.isDone(id));
+  });
+  document.querySelectorAll('.month-block').forEach((block, mi)=>{
+    const m = MONTHS[mi];
+    let done=0, total=0;
+    m.semanas.forEach(w=> w.atividades.forEach(a=>{ total++; if (Store.isDone(a.id)) done++; }));
+    const countEl = block.querySelector('.mh-count');
+    if (countEl) countEl.textContent = `${done}/${total}`;
+  });
+  updateCronoSummary();
+}
+
+function updateCronoSummary(){
+  const doneTotal = Store.countDone();
+  const nEl = document.getElementById('cronoProgressN');
+  const barEl = document.getElementById('cronoProgressBar');
+  if (nEl) nEl.textContent = `${doneTotal} de ${TOTAL_ACTIVITIES}`;
+  if (barEl) barEl.style.width = `${(doneTotal/TOTAL_ACTIVITIES*100).toFixed(1)}%`;
+}
+
+/* ---------- Índice / busca ---------- */
+const ELEMENTS = [...new Set(FLAT_ACTIVITIES.map(a=>a.elemento))];
+let activeFilter = null;
+let searchTerm = '';
+
+function renderChips(){
+  const wrap = document.getElementById('filterChips');
+  wrap.innerHTML = ELEMENTS.map(e=>`<span class="chip ${e===activeFilter?'active':''}" data-e="${e}">${e}</span>`).join('');
+  wrap.querySelectorAll('.chip').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      activeFilter = (activeFilter===c.dataset.e) ? null : c.dataset.e;
+      renderChips(); renderResults();
+    });
+  });
+}
+
+function renderResults(){
+  const term = searchTerm.trim().toLowerCase();
+  const results = FLAT_ACTIVITIES.filter(a=>{
+    const matchesTerm = !term || a.titulo.toLowerCase().includes(term) || a.origem.toLowerCase().includes(term) || a.essencia.toLowerCase().includes(term);
+    const matchesFilter = !activeFilter || a.elemento === activeFilter;
+    return matchesTerm && matchesFilter;
+  });
+  const el = document.getElementById('searchResults');
+  if (!results.length){ el.innerHTML = `<div class="empty-state">Nenhuma prática encontrada.</div>`; return; }
+  el.innerHTML = results.map(a=>`
+    <div class="result-row" data-id="${a.id}">
+      <span class="r-dot ${Store.isDone(a.id)?'done':''}"></span>
+      <div>
+        <div class="result-title">${a.titulo}</div>
+        <div class="result-sub">Mês ${pad2(a.monthNum)} · Semana ${a.weekNum} — ${a.origem}</div>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('.result-row').forEach(r=>{
+    r.addEventListener('click', ()=>{
+      const id = parseInt(r.dataset.id,10);
+      const act = FLAT_ACTIVITIES.find(a=>a.id===id);
+      if (act) goToActivity(act);
+    });
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', e=>{ searchTerm = e.target.value; renderResults(); });
+
+/* ---------- nav switching ---------- */
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(s=> s.classList.toggle('active', s.id === 'screen-'+name));
+  document.querySelectorAll('.navbtn').forEach(b=> b.classList.toggle('active', b.dataset.screen === name));
+  window.scrollTo({top:0, behavior:'instant'});
+}
+document.querySelectorAll('.navbtn').forEach(b=> b.addEventListener('click', ()=> switchScreen(b.dataset.screen)));
+
+/* ---------- PWA: service worker + install prompt ---------- */
+function isStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function isIOS(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+}
+
+let deferredInstallEvent = null;
+const DISMISS_KEY = 'breviario-da-bruxa:banner-dismissed';
+
+function bannerWasDismissed(){
+  try { return window.localStorage.getItem(DISMISS_KEY) === '1'; } catch(e) { return false; }
+}
+function dismissBanner(){
+  document.getElementById('installBanner').classList.add('hidden');
+  try { window.localStorage.setItem(DISMISS_KEY, '1'); } catch(e) {}
+}
+
+function showInstallBanner(kind){
+  if (isStandalone() || bannerWasDismissed()) return;
+  const banner = document.getElementById('installBanner');
+  const text = document.getElementById('installBannerText');
+  const action = document.getElementById('installBannerAction');
+  if (kind === 'ios'){
+    text.textContent = 'Instale o Breviário: toque em Compartilhar e depois em "Adicionar à Tela de Início".';
+    action.style.display = 'none';
+  } else {
+    text.textContent = 'Instale o Breviário na sua tela inicial para abrir como um app.';
+    action.style.display = '';
+  }
+  banner.classList.remove('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallEvent = e;
+  showInstallBanner('android');
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.add('hidden');
+  deferredInstallEvent = null;
+});
+
+document.getElementById('installBannerAction').addEventListener('click', async () => {
+  if (!deferredInstallEvent) return;
+  deferredInstallEvent.prompt();
+  await deferredInstallEvent.userChoice;
+  deferredInstallEvent = null;
+  document.getElementById('installBanner').classList.add('hidden');
+});
+document.getElementById('installBannerClose').addEventListener('click', dismissBanner);
+
+function registerServiceWorker(){
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Falha ao registrar service worker (normal se aberto via file://):', err);
+    });
+  }
+}
+
+/* ---------- init ---------- */
+(async function init(){
+  await Store.init();
+  buildRosette();
+  buildWeekPicker();
+  registerServiceWorker();
+  if (!isStandalone() && isIOS()) showInstallBanner('ios');
+  document.getElementById('storageNote').textContent = Store.persistent
+    ? 'Seu progresso é salvo automaticamente neste navegador/dispositivo.'
+    : 'Este navegador bloqueou o armazenamento local — o progresso desta sessão será perdido ao recarregar a página.';
+  renderChips();
+  renderResults();
+  renderInicio(Store.getWeekIndex());
+  renderCronograma();
+})();
+</script>
+</body>
+</html>
